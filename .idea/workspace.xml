@@ -21,6 +21,7 @@
     <generated>
       <config projectName="bootloader" targetName="YmodemLib" />
       <config projectName="bootloader" targetName="STM32_Drivers" />
+      <config projectName="bootloader" targetName="UartPrcLib" />
       <config projectName="bootloader" targetName="bootloader" />
     </generated>
   </component>
@@ -33,10 +34,13 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码">
-      <change afterPath="$PROJECT_DIR$/task/BootManager/Boot_Manager.c" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/task/BootManager/Boot_Manager.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="feat(boot): 启用启动管理器调试日志功能&#10;&#10;- 取消注释BOOT_DEBUG宏定义以启用调试功能&#10;- 修改调试日志输出格式为标准printf格式&#10;- 添加日志标签和级别标识符以提高可读性&#10;- 保持错误日志输出格式的一致性&#10;- 优化日志宏定义的代码结构布局">
+      <change afterPath="$PROJECT_DIR$/01-BSP/UART_PRC/CMakeLists.txt" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/01-BSP/UART_PRC/uart_prc.c" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/01-BSP/UART_PRC/uart_prc.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/01-BSP/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/01-BSP/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Core/Src/stm32f4xx_it.c" beforeDir="false" afterPath="$PROJECT_DIR$/Core/Src/stm32f4xx_it.c" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/task/BootManager/Boot_Manager.c" beforeDir="false" afterPath="$PROJECT_DIR$/task/BootManager/Boot_Manager.c" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -102,7 +106,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "git-widget-placeholder": "main",
-    "last_opened_file_path": "D:/_Workspace/code/CubeProject/My/study/bootloader",
+    "last_opened_file_path": "D:/_Workspace/code/CubeProject/My/study/bootloader/0X-DOC",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
@@ -114,11 +118,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\_Workspace\code\CubeProject\My\study\bootloader\0X-DOC" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\bootloader" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\Core\Src" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\02-Libraries\02_2-ThirdParty" />
-      <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\UserLib\SFUD\src" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\_Workspace\code\CubeProject\My\study\bootloader\task\BootManager" />
@@ -136,6 +140,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="UartPrcLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="bootloader" TARGET_NAME="UartPrcLib" CONFIG_NAME="Debug - Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="YmodemLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="bootloader" TARGET_NAME="YmodemLib" CONFIG_NAME="Debug - Debug">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -148,6 +157,7 @@
     </configuration>
     <list>
       <item itemvalue="CMake 应用程序.bootloader" />
+      <item itemvalue="CMake 应用程序.UartPrcLib" />
       <item itemvalue="CMake 应用程序.YmodemLib" />
       <item itemvalue="CMake 应用程序.STM32_Drivers" />
     </list>
@@ -169,7 +179,7 @@
       <workItem from="1766029850549" duration="10914000" />
       <workItem from="1766472925155" duration="915000" />
       <workItem from="1766473951840" duration="9000" />
-      <workItem from="1766473982660" duration="1861000" />
+      <workItem from="1766473982660" duration="21095000" />
     </task>
     <task id="LOCAL-00001" summary="feat(bootloader): 初始化引导管理器并集成STM32 HAL驱动&#10;&#10;- 添加Boot_Manager模块实现跳转到应用程序功能&#10;- 配置STM32F407VET6的系统时钟及基本外设&#10;- 集成CMSIS L1缓存控制接口支持&#10;- 生成基于STM32CubeMX的CMake构建配置&#10;- 添加IDE相关忽略文件和项目结构定义&#10;- 引入必要的HAL库源码和启动文件">
       <option name="closed" value="true" />
@@ -435,7 +445,23 @@
       <option name="project" value="LOCAL" />
       <updated>1766475012365</updated>
     </task>
-    <option name="localTasksCounter" value="34" />
+    <task id="LOCAL-00034" summary="feat(bootloader): 添加引导管理器实现应用程序跳转功能&#10;&#10;- 新增Boot_Manager模块包含跳转到应用程序的核心功能&#10;- 实现了JumpToAddress函数用于设置MSP指针并跳转到应用地址&#10;- 配置ApplicationAddress为0x8008000并设置中断向量表基地址&#10;- 添加CMakeLists.txt配置将BootManager源文件加入构建&#10;- 更新项目构建配置支持新的引导管理器模块&#10;- 修复IDE工作区中BootManager文件路径的断点配置">
+      <option name="closed" value="true" />
+      <created>1766475909286</created>
+      <option name="number" value="00034" />
+      <option name="presentableId" value="LOCAL-00034" />
+      <option name="project" value="LOCAL" />
+      <updated>1766475909286</updated>
+    </task>
+    <task id="LOCAL-00035" summary="feat(boot): 启用启动管理器调试日志功能&#10;&#10;- 取消注释BOOT_DEBUG宏定义以启用调试功能&#10;- 修改调试日志输出格式为标准printf格式&#10;- 添加日志标签和级别标识符以提高可读性&#10;- 保持错误日志输出格式的一致性&#10;- 优化日志宏定义的代码结构布局">
+      <option name="closed" value="true" />
+      <created>1766476158050</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1766476158050</updated>
+    </task>
+    <option name="localTasksCounter" value="36" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -458,8 +484,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="feat(sfud): 初始化硬件和软件配置&#10;&#10;- 恢复并优化设备初始化流程&#10;- 确保硬件和软件顺序初始化&#10;- 添加初始化成功或失败的日志提示&#10;- 修复初始注释代码块导致的功能缺失&#10;- 提高初始化函数的健壮性和可维护性" />
-    <MESSAGE value="refactor(project): 重构项目目录结构并移除旧模块&#10;&#10;- 移除了 UserLib/SFUD 目录及其 CMakeLists.txt 文件&#10;- 移除了 UserLib 目录下的 CMakeLists.txt 文件&#10;- 更新主 CMakeLists.txt 中的子目录引用，将 UserLib 替换为 BSP、LIBRARIES 和 Adapter 模块&#10;- 修改链接库部分，用 bsp、libraries 和 adapter 替代原有的 user_lib&#10;- 删除了 SFUD 模块的源代码文件 sfud.c" />
     <MESSAGE value="refactor(sfud): 替换HAL库为LL库并优化SPI初始化&#10;&#10;- 将SPI驱动从HAL库迁移至LL库实现&#10;- 更新包含的头文件，使用LL库替代HAL库&#10;- 添加SPI1低层初始化函数spi1_ll_init&#10;- 保留必要HAL头文件以兼容bootloader需求&#10;- 使能SPI1和GPIOB时钟用于SPI通信&#10;- 为CS引脚和SPI引脚配置GPIO时钟使能" />
     <MESSAGE value="chore(config): 更新项目配置文件&#10;&#10;- 将 ProjectManager.LibraryCopy 的值从 1 修改为 0&#10;- 禁用库复制功能以优化构建流程&#10;- 保留其他项目管理配置不变&#10;- 确保固件更新和堆栈大小设置不受影响&#10;- 维持用户代码保留和主函数位置配置&#10;- 测试配置更改后的构建兼容性" />
     <MESSAGE value="feat(sfud): 移植SFUD到STM32 LL库并优化SPI驱动&#10;&#10;- 使用LL库替代HAL库实现SPI初始化和数据收发&#10;- 添加SPI1引脚配置（SCK/MISO/MOSI/CS）及GPIO设置&#10;- 实现微秒级延时函数delay_us_myown&#10;- 完善SPI读写函数spi_write_read，支持独立读写操作&#10;- 更新SPI端口初始化逻辑，适配LL库时钟使能方式&#10;- 添加系统时钟和SysTick相关宏定义以支持精确延时&#10;- 移除对HAL库的依赖，提升代码执行效率和可控性" />
@@ -483,7 +507,9 @@
     <MESSAGE value="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
     <MESSAGE value="chore(build): 更新项目构建配置并添加Ymodem库支持&#10;&#10;- 修改STM32F407XX_FLASH链接脚本将FLASH内存大小从512K调整为32K&#10;- 添加Ymodem库的CMakeLists.txt构建配置文件&#10;- 创建BSP、Libraries、Adapter等模块的接口库定义&#10;- 在.gitignore中添加PDF文档文件忽略规则&#10;- 更新IDE工作区配置以支持新的构建目标" />
     <MESSAGE value="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码" />
+    <MESSAGE value="feat(bootloader): 添加引导管理器实现应用程序跳转功能&#10;&#10;- 新增Boot_Manager模块包含跳转到应用程序的核心功能&#10;- 实现了JumpToAddress函数用于设置MSP指针并跳转到应用地址&#10;- 配置ApplicationAddress为0x8008000并设置中断向量表基地址&#10;- 添加CMakeLists.txt配置将BootManager源文件加入构建&#10;- 更新项目构建配置支持新的引导管理器模块&#10;- 修复IDE工作区中BootManager文件路径的断点配置" />
+    <MESSAGE value="feat(boot): 启用启动管理器调试日志功能&#10;&#10;- 取消注释BOOT_DEBUG宏定义以启用调试功能&#10;- 修改调试日志输出格式为标准printf格式&#10;- 添加日志标签和级别标识符以提高可读性&#10;- 保持错误日志输出格式的一致性&#10;- 优化日志宏定义的代码结构布局" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(boot): 启用启动管理器调试日志功能&#10;&#10;- 取消注释BOOT_DEBUG宏定义以启用调试功能&#10;- 修改调试日志输出格式为标准printf格式&#10;- 添加日志标签和级别标识符以提高可读性&#10;- 保持错误日志输出格式的一致性&#10;- 优化日志宏定义的代码结构布局" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
