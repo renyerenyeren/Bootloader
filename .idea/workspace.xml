@@ -32,7 +32,7 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="refactor(sfud): 优化SPI1初始化配置并修正注释&#10;&#10;- 调整时钟使能顺序，先使能GPIO再使能外设&#10;- 显式设置SPI引脚输出类型为推挽模式&#10;- 完善SPI引脚复用功能配置&#10;- 更新波特率预分频注释以匹配实际时钟频率&#10;- 使用LL库函数替代直接寄存器操作设置位序为主进先出" />
+    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -94,7 +94,6 @@
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
     "RunOnceActivity.west.config.association.type.startup.service": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "git-widget-placeholder": "main",
@@ -110,11 +109,11 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="D:\_Workspace\code\CubeProject\My\study\bootloader" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\Core\Src" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\02-Libraries\02_2-ThirdParty" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\UserLib\SFUD\src" />
-      <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\UserLib\SFUD\inc" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\Core\Inc" />
@@ -131,6 +130,11 @@
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
       </method>
     </configuration>
+    <configuration name="YmodemLib" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="bootloader" TARGET_NAME="YmodemLib" CONFIG_NAME="Debug - Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
     <configuration name="bootloader" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="bootloader" TARGET_NAME="bootloader" CONFIG_NAME="Debug - Debug" RUN_TARGET_PROJECT_NAME="bootloader" RUN_TARGET_NAME="bootloader">
       <method v="2">
         <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
@@ -138,6 +142,7 @@
     </configuration>
     <list>
       <item itemvalue="CMake 应用程序.bootloader" />
+      <item itemvalue="CMake 应用程序.YmodemLib" />
       <item itemvalue="CMake 应用程序.STM32_Drivers" />
     </list>
   </component>
@@ -158,7 +163,7 @@
       <workItem from="1766029850549" duration="10914000" />
       <workItem from="1766472925155" duration="915000" />
       <workItem from="1766473951840" duration="9000" />
-      <workItem from="1766473982660" duration="355000" />
+      <workItem from="1766473982660" duration="876000" />
     </task>
     <task id="LOCAL-00001" summary="feat(bootloader): 初始化引导管理器并集成STM32 HAL驱动&#10;&#10;- 添加Boot_Manager模块实现跳转到应用程序功能&#10;- 配置STM32F407VET6的系统时钟及基本外设&#10;- 集成CMSIS L1缓存控制接口支持&#10;- 生成基于STM32CubeMX的CMake构建配置&#10;- 添加IDE相关忽略文件和项目结构定义&#10;- 引入必要的HAL库源码和启动文件">
       <option name="closed" value="true" />
@@ -392,7 +397,23 @@
       <option name="project" value="LOCAL" />
       <updated>1765982819236</updated>
     </task>
-    <option name="localTasksCounter" value="30" />
+    <task id="LOCAL-00030" summary="feat(cmsis): 添加CMSIS DSP库的绝对值函数实现&#10;&#10;- 实现了float16、float32、float64、q7、q15、q31数据类型的向量绝对值计算&#10;- 添加了ARM_MATH_MVE和ARM_MATH_NEON优化版本的实现&#10;- 添加了完整的头文件和库文件配置&#10;- 添加了DSP库示例程序的描述文件&#10;- 实现了饱和运算处理，支持-1值饱和到最大正值的转换">
+      <option name="closed" value="true" />
+      <created>1766474414799</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1766474414799</updated>
+    </task>
+    <task id="LOCAL-00031" summary="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求">
+      <option name="closed" value="true" />
+      <created>1766474489116</created>
+      <option name="number" value="00031" />
+      <option name="presentableId" value="LOCAL-00031" />
+      <option name="project" value="LOCAL" />
+      <updated>1766474489116</updated>
+    </task>
+    <option name="localTasksCounter" value="32" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -415,8 +436,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="feat(userlib): 添加 SFUD 串行 Flash 驱动库支持&#10;&#10;- 新增 SFUD 驱动库的 CMakeLists.txt 构建配置文件&#10;- 添加 SFUD 核心源码文件 sfud.c，实现通用串行 Flash 操作接口&#10;- 添加 SFUD 头文件 sfud.h，定义相关结构体与常量&#10;- 在 UserLib 主 CMakeLists.txt 中引入 SFUD 子模块并链接到 user_lib&#10;- 支持 JEDEC ID 读取、Flash 参数识别与初始化&#10;- 实现 Flash 读写擦除功能，兼容多种写入模式（AAI、Page Program 等）&#10;- 支持 SFDP 参数解析及 QSPI 快速读取模式配置&#10;- 提供状态寄存器读写、忙等待、地址模式切换等底层操作函数" />
-    <MESSAGE value="chore(encoding): 配置项目文件编码设置&#10;&#10;- 添加了针对 sfud_sfdp.c 文件的 ISO-8859-1 编码配置&#10;- 创建了项目的编码配置组件&#10;- 设置了特定文件的字符集以确保正确读取" />
     <MESSAGE value="refactor(main): 优化Ymodem接收逻辑并清理调试代码&#10;&#10;- 将Ymodem_Receive函数调用拆分为两行以提高可读性&#10;- 移除无用的注释和调试打印语句&#10;- 清理未使用的变量声明和冗余代码&#10;&#10;refactor(sfud): 更新SFUD配置宏定义注释&#10;&#10;- 为SFUD_DEBUG_MODE、SFUD_USING_SFDP和SFUD_USING_QSPI添加中文注释&#10;- 注释掉未启用的调试模式和QSPI功能宏定义&#10;- 整理配置头文件中的宏定义顺序和注释格式" />
     <MESSAGE value="feat(sfud): 启用调试模式并优化初始化逻辑&#10;&#10;- 在配置文件中启用 SFUD_DEBUG_MODE 宏定义&#10;- 注释掉旧的初始化逻辑，为后续重构做准备&#10;- 添加新的错误处理分支逻辑（暂未启用）&#10;- 提供更清晰的成功/失败日志输出结构&#10;- 保留原有功能代码便于回滚与对比" />
     <MESSAGE value="feat(sfud): 初始化硬件和软件配置&#10;&#10;- 恢复并优化设备初始化流程&#10;- 确保硬件和软件顺序初始化&#10;- 添加初始化成功或失败的日志提示&#10;- 修复初始注释代码块导致的功能缺失&#10;- 提高初始化函数的健壮性和可维护性" />
@@ -440,7 +459,9 @@
     <MESSAGE value="fix(sfud): 调整SPI预分频配置以匹配硬件需求&#10;&#10;- 将SPI1的波特率预分频从DIV2修改为DIV4&#10;- 保持CPOL和CPHA设置与HAL库一致&#10;- 确保MSB优先传输顺序的正确配置&#10;- 添加清除SPI标志位以避免初始错误状态" />
     <MESSAGE value="feat(sfud): 添加SPI读写函数并优化W25Q16DV测试代码&#10;&#10;- 在sfud.h中声明新的SPI读写函数spi_write_read&#10;- 修改sfud_port.c中的SPI预分频器设置从DIV2改为DIV4&#10;- 将spi_write_read函数的static限定符移除以供外部调用&#10;- 更新W25Q16DV.c中的测试代码，直接调用spi_write_read函数进行读写操作&#10;- 注释掉原有的擦除、写入和读取逻辑，改用新的SPI读写接口" />
     <MESSAGE value="refactor(sfud): 优化SPI1初始化配置并修正注释&#10;&#10;- 调整时钟使能顺序，先使能GPIO再使能外设&#10;- 显式设置SPI引脚输出类型为推挽模式&#10;- 完善SPI引脚复用功能配置&#10;- 更新波特率预分频注释以匹配实际时钟频率&#10;- 使用LL库函数替代直接寄存器操作设置位序为主进先出" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(sfud): 优化SPI1初始化配置并修正注释&#10;&#10;- 调整时钟使能顺序，先使能GPIO再使能外设&#10;- 显式设置SPI引脚输出类型为推挽模式&#10;- 完善SPI引脚复用功能配置&#10;- 更新波特率预分频注释以匹配实际时钟频率&#10;- 使用LL库函数替代直接寄存器操作设置位序为主进先出" />
+    <MESSAGE value="feat(cmsis): 添加CMSIS DSP库的绝对值函数实现&#10;&#10;- 实现了float16、float32、float64、q7、q15、q31数据类型的向量绝对值计算&#10;- 添加了ARM_MATH_MVE和ARM_MATH_NEON优化版本的实现&#10;- 添加了完整的头文件和库文件配置&#10;- 添加了DSP库示例程序的描述文件&#10;- 实现了饱和运算处理，支持-1值饱和到最大正值的转换" />
+    <MESSAGE value="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
+    <option name="LAST_COMMIT_MESSAGE" value="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
