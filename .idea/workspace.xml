@@ -19,6 +19,7 @@
   </component>
   <component name="CMakeRunConfigurationManager">
     <generated>
+      <config projectName="bootloader" targetName="YmodemLib" />
       <config projectName="bootloader" targetName="STM32_Drivers" />
       <config projectName="bootloader" targetName="bootloader" />
     </generated>
@@ -32,7 +33,11 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
+    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码">
+      <change afterPath="$PROJECT_DIR$/task/BootManager/Boot_Manager.c" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/task/BootManager/Boot_Manager.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/CMakeLists.txt" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -116,6 +121,7 @@
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\UserLib\SFUD\src" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\_Workspace\code\CubeProject\My\study\bootloader\task\BootManager" />
       <recent name="D:\_Workspace\code\CubeProject\My\study\Bootloader\Core\Inc" />
     </key>
   </component>
@@ -163,7 +169,7 @@
       <workItem from="1766029850549" duration="10914000" />
       <workItem from="1766472925155" duration="915000" />
       <workItem from="1766473951840" duration="9000" />
-      <workItem from="1766473982660" duration="876000" />
+      <workItem from="1766473982660" duration="1861000" />
     </task>
     <task id="LOCAL-00001" summary="feat(bootloader): 初始化引导管理器并集成STM32 HAL驱动&#10;&#10;- 添加Boot_Manager模块实现跳转到应用程序功能&#10;- 配置STM32F407VET6的系统时钟及基本外设&#10;- 集成CMSIS L1缓存控制接口支持&#10;- 生成基于STM32CubeMX的CMake构建配置&#10;- 添加IDE相关忽略文件和项目结构定义&#10;- 引入必要的HAL库源码和启动文件">
       <option name="closed" value="true" />
@@ -413,7 +419,23 @@
       <option name="project" value="LOCAL" />
       <updated>1766474489116</updated>
     </task>
-    <option name="localTasksCounter" value="32" />
+    <task id="LOCAL-00032" summary="chore(build): 更新项目构建配置并添加Ymodem库支持&#10;&#10;- 修改STM32F407XX_FLASH链接脚本将FLASH内存大小从512K调整为32K&#10;- 添加Ymodem库的CMakeLists.txt构建配置文件&#10;- 创建BSP、Libraries、Adapter等模块的接口库定义&#10;- 在.gitignore中添加PDF文档文件忽略规则&#10;- 更新IDE工作区配置以支持新的构建目标">
+      <option name="closed" value="true" />
+      <created>1766475001880</created>
+      <option name="number" value="00032" />
+      <option name="presentableId" value="LOCAL-00032" />
+      <option name="project" value="LOCAL" />
+      <updated>1766475001880</updated>
+    </task>
+    <task id="LOCAL-00033" summary="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码">
+      <option name="closed" value="true" />
+      <created>1766475012365</created>
+      <option name="number" value="00033" />
+      <option name="presentableId" value="LOCAL-00033" />
+      <option name="project" value="LOCAL" />
+      <updated>1766475012365</updated>
+    </task>
+    <option name="localTasksCounter" value="34" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -436,8 +458,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="refactor(main): 优化Ymodem接收逻辑并清理调试代码&#10;&#10;- 将Ymodem_Receive函数调用拆分为两行以提高可读性&#10;- 移除无用的注释和调试打印语句&#10;- 清理未使用的变量声明和冗余代码&#10;&#10;refactor(sfud): 更新SFUD配置宏定义注释&#10;&#10;- 为SFUD_DEBUG_MODE、SFUD_USING_SFDP和SFUD_USING_QSPI添加中文注释&#10;- 注释掉未启用的调试模式和QSPI功能宏定义&#10;- 整理配置头文件中的宏定义顺序和注释格式" />
-    <MESSAGE value="feat(sfud): 启用调试模式并优化初始化逻辑&#10;&#10;- 在配置文件中启用 SFUD_DEBUG_MODE 宏定义&#10;- 注释掉旧的初始化逻辑，为后续重构做准备&#10;- 添加新的错误处理分支逻辑（暂未启用）&#10;- 提供更清晰的成功/失败日志输出结构&#10;- 保留原有功能代码便于回滚与对比" />
     <MESSAGE value="feat(sfud): 初始化硬件和软件配置&#10;&#10;- 恢复并优化设备初始化流程&#10;- 确保硬件和软件顺序初始化&#10;- 添加初始化成功或失败的日志提示&#10;- 修复初始注释代码块导致的功能缺失&#10;- 提高初始化函数的健壮性和可维护性" />
     <MESSAGE value="refactor(project): 重构项目目录结构并移除旧模块&#10;&#10;- 移除了 UserLib/SFUD 目录及其 CMakeLists.txt 文件&#10;- 移除了 UserLib 目录下的 CMakeLists.txt 文件&#10;- 更新主 CMakeLists.txt 中的子目录引用，将 UserLib 替换为 BSP、LIBRARIES 和 Adapter 模块&#10;- 修改链接库部分，用 bsp、libraries 和 adapter 替代原有的 user_lib&#10;- 删除了 SFUD 模块的源代码文件 sfud.c" />
     <MESSAGE value="refactor(sfud): 替换HAL库为LL库并优化SPI初始化&#10;&#10;- 将SPI驱动从HAL库迁移至LL库实现&#10;- 更新包含的头文件，使用LL库替代HAL库&#10;- 添加SPI1低层初始化函数spi1_ll_init&#10;- 保留必要HAL头文件以兼容bootloader需求&#10;- 使能SPI1和GPIOB时钟用于SPI通信&#10;- 为CS引脚和SPI引脚配置GPIO时钟使能" />
@@ -461,13 +481,15 @@
     <MESSAGE value="refactor(sfud): 优化SPI1初始化配置并修正注释&#10;&#10;- 调整时钟使能顺序，先使能GPIO再使能外设&#10;- 显式设置SPI引脚输出类型为推挽模式&#10;- 完善SPI引脚复用功能配置&#10;- 更新波特率预分频注释以匹配实际时钟频率&#10;- 使用LL库函数替代直接寄存器操作设置位序为主进先出" />
     <MESSAGE value="feat(cmsis): 添加CMSIS DSP库的绝对值函数实现&#10;&#10;- 实现了float16、float32、float64、q7、q15、q31数据类型的向量绝对值计算&#10;- 添加了ARM_MATH_MVE和ARM_MATH_NEON优化版本的实现&#10;- 添加了完整的头文件和库文件配置&#10;- 添加了DSP库示例程序的描述文件&#10;- 实现了饱和运算处理，支持-1值饱和到最大正值的转换" />
     <MESSAGE value="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
-    <option name="LAST_COMMIT_MESSAGE" value="chore(build): 修改STM32F407XX_FLASH链接脚本中的FLASH内存大小&#10;&#10;- 将FLASH内存大小从512K修改为32K&#10;- 保持FLASH起始地址0x8000000不变&#10;- 调整后FLASH容量为32K以适应实际需求" />
+    <MESSAGE value="chore(build): 更新项目构建配置并添加Ymodem库支持&#10;&#10;- 修改STM32F407XX_FLASH链接脚本将FLASH内存大小从512K调整为32K&#10;- 添加Ymodem库的CMakeLists.txt构建配置文件&#10;- 创建BSP、Libraries、Adapter等模块的接口库定义&#10;- 在.gitignore中添加PDF文档文件忽略规则&#10;- 更新IDE工作区配置以支持新的构建目标" />
+    <MESSAGE value="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(build): 添加 BSP、LIBRARIES 和 Adapter 模块支持&#10;&#10;- 新增 BSP 模块子目录引用&#10;- 新增 LIBRARIES 模块子目录引用&#10;- 新增 Adapter 模块子目录引用&#10;- 添加 BSP 库链接配置&#10;- 添加 LIBRARIES 库链接配置&#10;- 添加 adapter 库链接配置&#10;- 移除 HEX 文件生成的注释代码" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/task/BootManager/src/Boot_Manager.c</url>
+          <url>file://$PROJECT_DIR$/task/BootManager/Boot_Manager.c</url>
           <line>43</line>
           <option name="timeStamp" value="4" />
         </line-breakpoint>
