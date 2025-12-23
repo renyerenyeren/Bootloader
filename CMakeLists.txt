@@ -37,6 +37,19 @@ add_executable(${CMAKE_PROJECT_NAME})
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
 
+# ------------------------------
+# 新增：引入 BSP 模块
+# ------------------------------
+add_subdirectory(01-BSP)
+# ------------------------------
+# 新增：引入 LIBRARIES 模块
+# ------------------------------
+add_subdirectory(02-Libraries)
+# ------------------------------
+# 新增：引入 LIBRARIES 模块
+# ------------------------------
+add_subdirectory(03-Adapter)
+
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
@@ -65,4 +78,22 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
 
     # Add user defined libraries
+        # ------------------------------
+        # 新增：链接 BSP 库
+        # ------------------------------
+        bsp
+        # ------------------------------
+        # 新增：链接 LIBRARIES 库
+        # ------------------------------
+        libraries
+        # ------------------------------
+        # 新增：链接 adapter 库
+        # ------------------------------
+        adapter
 )
+
+# 生成HEX文件
+#add_custom_command(TARGET Bootloader POST_BUILD
+#        COMMAND ${CMAKE_OBJCOPY} -O ihex Bootloader.elf Bootloader.hex
+#        COMMENT "Generating HEX file"
+#)
