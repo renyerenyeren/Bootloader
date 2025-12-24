@@ -19,12 +19,16 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "dma.h"
+#include "i2c.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 
+#include "at24c02.h"
+#include "DWT_delay.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -34,12 +38,26 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#ifdef  LOG_TAG
+#undef  LOG_TAG
+#define LOG_TAG       "MAIN"
+#else
+#define LOG_TAG       "MAIN"
+#endif
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-
+#define MAIN_DEBUG
+#ifdef  MAIN_DEBUG
+#define LOG_DEBUG(fmt, ...)  printf("[%s][%s:%d][DEBUG] " fmt "\r\n", \
+                             LOG_TAG, __func__, __LINE__, ##__VA_ARGS__)
+#define LOG_ERROR(fmt, ...)  printf("[%s][%s:%d][ERROR] " fmt "\r\n", \
+                             LOG_TAG, __func__, __LINE__, ##__VA_ARGS__)
+#else
+#define LOG_DEBUG(fmt, ...)   ((void)0)
+#define LOG_ERROR(fmt, ...)   ((void)0)
+#endif
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
@@ -56,7 +74,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
+static void at24c02_demo(void);
 /* USER CODE END 0 */
 
 /**
@@ -97,8 +115,10 @@ int main(void)
   MX_GPIO_Init();
   MX_DMA_Init();
   MX_USART1_UART_Init();
+  MX_I2C1_Init();
   /* USER CODE BEGIN 2 */
-
+  DWT_Delay_Init();
+  at24c02_demo();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -156,7 +176,37 @@ void SystemClock_Config(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+static void at24c02_demo(void)
+{
+  uint8_t demo_data[] = {"fuck you! Asshole"};
+  uint8_t read_data[sizeof(demo_data)] = {0};
+  LOG_DEBUG("写入前的数据：%s", read_data);
+  uint8_t ret;
+  // DWT_Delay_ms(1000);
+  ret = AT24C_IsDeviceReady();
+  if (ret != 0)
+  {
+    LOG_ERROR("设备未就绪,%d", ret);
+  }
+  // DWT_Delay_ms(1000);
+  ret = AT24C_WriteBytes(0x00, demo_data, sizeof(demo_data));
+  if (ret != 0)
+  {
+    LOG_ERROR("写入失败");
+  }
+  // DWT_Delay_ms(1000);
+  ret = AT24C_ReadBytes(0x00, read_data, sizeof(demo_data));
+  if (ret != 0)
+  {
+    LOG_ERROR("读取失败");
+  }
+  // DWT_Delay_ms(1000);
+  while (1)
+  {
+    LOG_DEBUG("写入数据：%s", read_data);
+    DWT_Delay_ms(1000);
+  }
+}
 /* USER CODE END 4 */
 
 /**
