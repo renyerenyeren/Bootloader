@@ -305,12 +305,12 @@
       </method>
     </configuration>
     <list>
-      <item itemvalue="CMake 应用程序.AT24C02Lib" />
-      <item itemvalue="CMake 应用程序.DWT_delay" />
-      <item itemvalue="CMake 应用程序.STM32_Drivers" />
-      <item itemvalue="CMake 应用程序.UartPrcLib" />
-      <item itemvalue="CMake 应用程序.YmodemLib" />
       <item itemvalue="CMake 应用程序.bootloader" />
+      <item itemvalue="CMake 应用程序.AT24C02Lib" />
+      <item itemvalue="CMake 应用程序.UartPrcLib" />
+      <item itemvalue="CMake 应用程序.DWT_delay" />
+      <item itemvalue="CMake 应用程序.YmodemLib" />
+      <item itemvalue="CMake 应用程序.STM32_Drivers" />
     </list>
   </component>
   <component name="TaskManager">
