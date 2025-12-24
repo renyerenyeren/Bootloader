@@ -51,7 +51,8 @@ __STATIC_INLINE uint8_t i2c_wait_txe(uint32_t timeout_us);
 __STATIC_INLINE uint8_t i2c_wait_rxne(uint32_t timeout_us);
 __STATIC_INLINE uint8_t i2c_wait_btf(uint32_t timeout_us);
 __STATIC_INLINE uint8_t i2c_wait_sb(uint32_t timeout_us);
-__STATIC_INLINE uint8_t i2c_start(void);
+// __STATIC_INLINE uint8_t i2c_start(void);
+__STATIC_INLINE uint8_t i2c_start(uint8_t allow_busy);
 __STATIC_INLINE uint8_t i2c_stop(void);
 __STATIC_INLINE uint8_t i2c_send_addr(uint8_t addr, uint8_t rw);
 __STATIC_INLINE void i2c_clear_addr(void);
@@ -115,10 +116,22 @@ __STATIC_INLINE void i2c_clear_addr(void)
 /**
  * @brief 发送起始条件
  */
-__STATIC_INLINE uint8_t i2c_start(void)
+// __STATIC_INLINE uint8_t i2c_start(void)
+// {
+//     if (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
+//         return 1;
+//
+//     LL_I2C_GenerateStartCondition(I2C_DEV);
+//     return i2c_wait_sb(10000);
+// }
+__STATIC_INLINE uint8_t i2c_start(uint8_t allow_busy)
 {
-    if (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
-        return 1;
+    if (!allow_busy)
+    {
+        uint32_t start = DWT->CYCCNT;
+        while (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
+            if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
+    }
 
     LL_I2C_GenerateStartCondition(I2C_DEV);
     return i2c_wait_sb(10000);
@@ -127,15 +140,25 @@ __STATIC_INLINE uint8_t i2c_start(void)
 /**
  * @brief 发送停止条件
  */
+// __STATIC_INLINE uint8_t i2c_stop(void)
+// {
+//     LL_I2C_GenerateStopCondition(I2C_DEV);
+//
+//     uint32_t start = DWT->CYCCNT;
+//     while (!LL_I2C_IsActiveFlag_STOP(I2C_DEV))
+//         if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
+//
+//     LL_I2C_ClearFlag_STOP(I2C_DEV);
+//     return 0;
+// }
 __STATIC_INLINE uint8_t i2c_stop(void)
 {
     LL_I2C_GenerateStopCondition(I2C_DEV);
 
     uint32_t start = DWT->CYCCNT;
-    while (!LL_I2C_IsActiveFlag_STOP(I2C_DEV))
+    while (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
         if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
 
-    LL_I2C_ClearFlag_STOP(I2C_DEV);
     return 0;
 }
 
@@ -167,7 +190,10 @@ __STATIC_INLINE uint8_t i2c_send_addr(uint8_t addr, uint8_t rw)
 uint8_t AT24C_IsDeviceReady(void)
 {
     // 1. 发送起始条件
-    if (i2c_start() != 0) return 1;
+    if (i2c_start(0) != 0)
+    {
+        return 1;
+    }
 
     // 2. 发送设备地址（写模式）
     uint8_t ret = i2c_send_addr(DEV_ADDR_24CXX_7BIT, 0);
@@ -181,7 +207,12 @@ uint8_t AT24C_IsDeviceReady(void)
     i2c_clear_addr();
 
     // 4. 发送停止条件
-    return i2c_stop();
+    if (i2c_stop() != 0)
+    {
+        return 1;
+    }
+
+    return 0;
 }
 
 /**
@@ -194,10 +225,16 @@ uint8_t AT24C_IsDeviceReady(void)
 uint8_t AT24C_WriteOneByte(uint16_t addr, uint8_t data)
 {
     // 1. 参数校验（地址范围检查）
-    if (addr >= AT24C02_TOTAL_BYTES) return 1;
+    if (addr >= AT24C02_TOTAL_BYTES)
+    {
+        return 1;
+    }
 
     // 2. 发送起始条件
-    if (i2c_start() != 0) return 1;
+    if (i2c_start(0) != 0)
+    {
+        return 1;
+    }
 
     // 3. 发送设备地址（写模式）
     uint8_t ret = i2c_send_addr(DEV_ADDR_24CXX_7BIT, 0);
@@ -210,27 +247,65 @@ uint8_t AT24C_WriteOneByte(uint16_t addr, uint8_t data)
 
     // 4. 发送内存地址
     LL_I2C_TransmitData8(I2C_DEV, (uint8_t)addr);
-    if (i2c_wait_txe(10000) != 0)
+
+    // 关键修正：等待内存地址发送完成并检查ACK
+    uint32_t start = DWT->CYCCNT;
+    while (!LL_I2C_IsActiveFlag_TXE(I2C_DEV))
     {
-        i2c_stop();
-        return 1;
+        if (DWT_TIMEOUT_CHECK(start, 10000))
+        {
+            i2c_stop();
+            return 1;
+        }
+
+        // 检查ACK失败
+        if (LL_I2C_IsActiveFlag_AF(I2C_DEV))
+        {
+            LL_I2C_ClearFlag_AF(I2C_DEV);
+            i2c_stop();
+            return 1;
+        }
     }
 
     // 5. 发送数据
     LL_I2C_TransmitData8(I2C_DEV, data);
 
-    // 6. 等待字节传输完成（包括ACK）
-    if (i2c_wait_btf(10000) != 0)
+    // 6. 等待字节传输完成（包括ACK）- 关键修正：确保数据完全发送并收到ACK
+    start = DWT->CYCCNT;
+    while (!LL_I2C_IsActiveFlag_BTF(I2C_DEV))
     {
-        i2c_stop();
-        return 1;
+        if (DWT_TIMEOUT_CHECK(start, 10000))
+        {
+            i2c_stop();
+            return 1;
+        }
+
+        // 检查ACK失败
+        if (LL_I2C_IsActiveFlag_AF(I2C_DEV))
+        {
+            LL_I2C_ClearFlag_AF(I2C_DEV);
+            i2c_stop();
+            return 1;
+        }
+
+        // 检查其他总线错误
+        if (LL_I2C_IsActiveFlag_BERR(I2C_DEV))
+        {
+            LL_I2C_ClearFlag_BERR(I2C_DEV);
+            i2c_stop();
+            return 1;
+        }
     }
 
     // 7. 发送停止条件
-    if (i2c_stop() != 0) return 1;
+    if (i2c_stop() != 0)
+    {
+        return 1;
+    }
 
     // 8. 等待EEPROM内部编程
     DWT_Delay_ms(EEPROM_WRITE_DELAY);
+
     return 0;
 }
 
@@ -247,7 +322,7 @@ uint8_t AT24C_ReadOneByte(uint16_t addr, uint8_t *data)
     if (addr >= AT24C02_TOTAL_BYTES || data == NULL) return 1;
 
     // 2. 发送起始条件
-    if (i2c_start() != 0) return 1;
+    if (i2c_start(0) != 0) return 1;
 
     // 3. 发送设备地址（写模式）- 用于设置内存地址
     uint8_t ret = i2c_send_addr(DEV_ADDR_24CXX_7BIT, 0);
@@ -267,7 +342,7 @@ uint8_t AT24C_ReadOneByte(uint16_t addr, uint8_t *data)
     }
 
     // 5. 重新发送起始条件（重复起始）
-    if (i2c_start() != 0)
+    if (i2c_start(1) != 0)
     {
         i2c_stop();
         return 1;
@@ -310,7 +385,11 @@ uint8_t AT24C_ReadOneByte(uint16_t addr, uint8_t *data)
 uint8_t AT24C_WriteBytes(uint16_t addr, uint8_t *buf, uint16_t len)
 {
     // 1. 参数校验（地址范围、指针有效性和长度）
-    if (addr + len > AT24C02_TOTAL_BYTES || buf == NULL || len == 0) return 1;
+    if (addr + len > AT24C02_TOTAL_BYTES || buf == NULL || len == 0)
+    {
+        return 1;
+    }
+
 
     while (len > 0)
     {
@@ -320,7 +399,10 @@ uint8_t AT24C_WriteBytes(uint16_t addr, uint8_t *buf, uint16_t len)
         uint16_t write_len = (len > page_remain) ? page_remain : len;
 
         // 3. 发送起始条件
-        if (i2c_start() != 0) return 1;
+        if (i2c_start(0) != 0)
+        {
+            return 1;
+        }
 
         // 4. 发送设备地址（写模式）
         uint8_t ret = i2c_send_addr(DEV_ADDR_24CXX_7BIT, 0);
@@ -333,39 +415,77 @@ uint8_t AT24C_WriteBytes(uint16_t addr, uint8_t *buf, uint16_t len)
 
         // 5. 发送内存地址
         LL_I2C_TransmitData8(I2C_DEV, (uint8_t)addr);
-        if (i2c_wait_txe(10000) != 0)
-        {
-            i2c_stop();
-            return 1;
-        }
 
-        // 6. 发送数据
-        for (uint16_t i = 0; i < write_len; i++)
+        // 关键修正：等待内存地址发送完成并检查ACK
+        uint32_t start = DWT->CYCCNT;
+        while (!LL_I2C_IsActiveFlag_TXE(I2C_DEV))
         {
-            LL_I2C_TransmitData8(I2C_DEV, buf[i]);
-
-            // 6.1 非最后一个字节：等待TXE即可
-            if (i < write_len - 1 && i2c_wait_txe(10000) != 0)
+            if (DWT_TIMEOUT_CHECK(start, 10000))
             {
+                i2c_stop();
+                return 1;
+            }
+
+            // 检查ACK失败
+            if (LL_I2C_IsActiveFlag_AF(I2C_DEV))
+            {
+                LL_I2C_ClearFlag_AF(I2C_DEV);
                 i2c_stop();
                 return 1;
             }
         }
 
-        // 7. 最后一个字节：等待BTF确保数据完全发送
-        if (i2c_wait_btf(10000) != 0)
+        // 6. 发送数据 - 关键修正：每个字节都确保完全发送并被应答
+        for (uint16_t i = 0; i < write_len; i++)
         {
-            i2c_stop();
+            LL_I2C_TransmitData8(I2C_DEV, buf[i]);
+
+            // 等待当前字节传输完成（包括ACK）
+            start = DWT->CYCCNT;
+            while (!LL_I2C_IsActiveFlag_BTF(I2C_DEV))
+            {
+                if (DWT_TIMEOUT_CHECK(start, 10000))
+                {
+                    i2c_stop();
+                    return 1;
+                }
+
+                // 关键：检查ACK失败
+                if (LL_I2C_IsActiveFlag_AF(I2C_DEV))
+                {
+                    LL_I2C_ClearFlag_AF(I2C_DEV);
+                    i2c_stop();
+                    return 1;
+                }
+
+                // 检查其他总线错误
+                if (LL_I2C_IsActiveFlag_BERR(I2C_DEV))
+                {
+                    LL_I2C_ClearFlag_BERR(I2C_DEV);
+                    i2c_stop();
+                    return 1;
+                }
+            }
+
+            // 非最后一个字节的特殊处理：如果是页边界前的最后一个字节，需要等待更长时间
+            if (i == write_len - 1 && i == AT24C02_PAGE_BYTES - 1)
+            {
+                // 这是页的最后一个字节，确保数据完全发送
+                // 额外的等待确保硬件完成传输
+                DWT_Delay_us(10);
+            }
+        }
+
+        // 7. 发送停止条件
+        if (i2c_stop() != 0)
+        {
             return 1;
         }
 
-        // 8. 发送停止条件
-        if (i2c_stop() != 0) return 1;
-
-        // 9. 等待EEPROM内部编程
+        // 8. 等待EEPROM内部编程
         DWT_Delay_ms(EEPROM_WRITE_DELAY);
 
-        // 10. 更新指针和长度，继续下一页写入
+        // 9. 更新指针和长度，继续下一页写入
         addr += write_len;
         buf += write_len;
         len -= write_len;
@@ -392,7 +512,7 @@ uint8_t AT24C_ReadBytes(uint16_t addr, uint8_t *buf, uint16_t len)
     // ==========================================
     // 阶段1：发送内存地址 (通用部分)
     // ==========================================
-    if (i2c_start() != 0) return 1;
+    if (i2c_start(0) != 0) return 1;
 
     uint8_t ret = i2c_send_addr(DEV_ADDR_24CXX_7BIT, 0);
     if (ret != 0) { i2c_stop(); return 1; }
@@ -402,7 +522,7 @@ uint8_t AT24C_ReadBytes(uint16_t addr, uint8_t *buf, uint16_t len)
     if (i2c_wait_txe(10000) != 0) { i2c_stop(); return 1; }
 
     // 重复起始
-    if (i2c_start() != 0) { i2c_stop(); return 1; }
+    if (i2c_start(1) != 0) { i2c_stop(); return 1; }
 
     ret = i2c_send_addr(DEV_ADDR_24CXX_7BIT, 1);
     if (ret != 0) { i2c_stop(); return 1; }

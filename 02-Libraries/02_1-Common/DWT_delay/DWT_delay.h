@@ -10,7 +10,7 @@
 #define CPU_FREQ_MHZ     168UL   //CPU主频168MHz
 #define CPU_FREQ_HZ      (CPU_FREQ_MHZ * 1000000UL)
 
-void DWT_Delay_Init(void) ;
+void DWT_Delay_Init(void);
 
 void DWT_Delay_us(uint32_t us);
 
