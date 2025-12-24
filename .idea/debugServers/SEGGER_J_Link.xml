@@ -7,7 +7,7 @@
     <gdbserver exe="$PROJECT_DIR$/../../../../../Program Files/SEGGER/Jlink/JLinkGDBServerCL.exe" />
     <console enabled="false" port="2334" />
     <target device="STM32F407VE" reset-before="false" />
-    <connection port="4444" warmup-ms="500" />
+    <connection extended-remote="false" port="4444" warmup-ms="500" />
     <swo />
   </jlink-debug-target>
 </component>

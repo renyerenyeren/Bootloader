@@ -37,6 +37,9 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="chore(ide): 更新CMake运行配置和启动项设置&#10;&#10;- 添加默认CMake应用程序运行配置&#10;- 调整启动项列表顺序，将bootloader设为默认选择&#10;- 交换STM32_Drivers和bootloader在运行列表中的位置&#10;- 配置构建前运行任务选项" />
+    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="fix(i2c): 修复AT24C02驱动中的I2C通信问题&#10;&#10;- 修改i2c_start函数，添加allow_busy参数控制忙检测&#10;- 修复i2c_stop函数中的忙检测逻辑，替换STOP标志检查&#10;- 在AT24C_WriteOneByte和AT24C_WriteBytes函数中添加ACK失败检查&#10;- 为内存地址发送和数据传输添加超时检查和错误处理&#10;- 更新主函数中AT24C02演示代码的起始条件调用参数&#10;- 修复DWT_delay头文件中的函数声明语法错误">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -56,12 +59,158 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="main" />
+        <entry key="$PROJECT_DIR$" value="at24c02" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///dummy.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_spi.h" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="LiveWatchesService">
@@ -88,6 +237,28 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CMake 应用程序.Bootloader.executor": "Run",
+    "CMake 应用程序.bootloader.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.RadMigrateCodeStyle": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.west.config.association.type.startup.service": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "at24c02__unity",
+    "last_opened_file_path": "D:/_Workspace/code/CubeProject/My/study/bootloader",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.jetbrains.cidr.cpp.execution.gdbserver.debugtargets.NamedDebugTargetConfigurable",
+    "vue.rearranger.settings.migration": "true"
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
     &quot;CMake 应用程序.Bootloader.executor&quot;: &quot;Run&quot;,
@@ -110,7 +281,7 @@
     &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.cidr.cpp.execution.gdbserver.debugtargets.NamedDebugTargetConfigurable&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\_Workspace\code\CubeProject\My\study\bootloader\02-Libraries\02_1-Common" />
@@ -182,6 +353,8 @@
       <workItem from="1766472925155" duration="915000" />
       <workItem from="1766473951840" duration="9000" />
       <workItem from="1766473982660" duration="21095000" />
+      <workItem from="1766586033776" duration="31000" />
+      <workItem from="1766586905040" duration="3000" />
     </task>
     <task id="LOCAL-00001" summary="feat(bootloader): 初始化引导管理器并集成STM32 HAL驱动&#10;&#10;- 添加Boot_Manager模块实现跳转到应用程序功能&#10;- 配置STM32F407VET6的系统时钟及基本外设&#10;- 集成CMSIS L1缓存控制接口支持&#10;- 生成基于STM32CubeMX的CMake构建配置&#10;- 添加IDE相关忽略文件和项目结构定义&#10;- 引入必要的HAL库源码和启动文件">
       <option name="closed" value="true" />
@@ -479,7 +652,23 @@
       <option name="project" value="LOCAL" />
       <updated>1766555778456</updated>
     </task>
-    <option name="localTasksCounter" value="38" />
+    <task id="LOCAL-00038" summary="feat(project): 添加AT24C02 EEPROM驱动支持&#10;&#10;- 添加AT24C02驱动源文件和头文件，实现I2C通信协议&#10;- 在项目配置中集成I2C1外设和PB6/PB7引脚配置&#10;- 添加AT24C02驱动的CMakeLists.txt构建配置&#10;- 更新BSP模块集成，将AT24C02驱动加入链接库&#10;- 实现AT24C02读写功能，包括单字节和多字节操作&#10;- 添加设备就绪检测和芯片擦除功能&#10;- 集成DWT延时功能用于精确时序控制">
+      <option name="closed" value="true" />
+      <created>1766576363164</created>
+      <option name="number" value="00038" />
+      <option name="presentableId" value="LOCAL-00038" />
+      <option name="project" value="LOCAL" />
+      <updated>1766576363164</updated>
+    </task>
+    <task id="LOCAL-00039" summary="fix(i2c): 修复AT24C02驱动中的I2C通信问题&#10;&#10;- 修改i2c_start函数，添加allow_busy参数控制忙检测&#10;- 修复i2c_stop函数中的忙检测逻辑，替换STOP标志检查&#10;- 在AT24C_WriteOneByte和AT24C_WriteBytes函数中添加ACK失败检查&#10;- 为内存地址发送和数据传输添加超时检查和错误处理&#10;- 更新主函数中AT24C02演示代码的起始条件调用参数&#10;- 修复DWT_delay头文件中的函数声明语法错误">
+      <option name="closed" value="true" />
+      <created>1766586061455</created>
+      <option name="number" value="00039" />
+      <option name="presentableId" value="LOCAL-00039" />
+      <option name="project" value="LOCAL" />
+      <updated>1766586061455</updated>
+    </task>
+    <option name="localTasksCounter" value="40" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -502,8 +691,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="feat(sfud): 移植SFUD到STM32 LL库并优化SPI驱动&#10;&#10;- 使用LL库替代HAL库实现SPI初始化和数据收发&#10;- 添加SPI1引脚配置（SCK/MISO/MOSI/CS）及GPIO设置&#10;- 实现微秒级延时函数delay_us_myown&#10;- 完善SPI读写函数spi_write_read，支持独立读写操作&#10;- 更新SPI端口初始化逻辑，适配LL库时钟使能方式&#10;- 添加系统时钟和SysTick相关宏定义以支持精确延时&#10;- 移除对HAL库的依赖，提升代码执行效率和可控性" />
-    <MESSAGE value="feat(dsp): 添加浮点数绝对值计算函数&#10;&#10;- 新增arm_abs_f16.c实现半精度浮点数向量绝对值计算&#10;- 新增arm_abs_f32.c实现单精度浮点数向量绝对值计算&#10;- 新增arm_abs_f64.c实现双精度浮点数向量绝对值计算&#10;- 新增arm_abs_q7.c实现Q7定点数向量绝对值计算&#10;- 新增arm_abs_q15.c实现Q15定点数向量绝对值计算&#10;- 新增arm_abs_q31.c实现Q31定点数向量绝对值计算&#10;- 支持MVE、NEON等向量指令优化&#10;- 支持循环展开优化&#10;- 提供饱和运算处理边界情况&#10;- 添加相应的头文件引用和编译支持" />
     <MESSAGE value="feat(flash): 添加W25Q16闪存演示功能&#10;&#10;- 新增W25Q16.c和W25Q16.h文件实现闪存读写演示&#10;- 在CMakeLists.txt中添加新源文件和头文件路径&#10;- 修改main.c包含相关头文件并初始化sfud库&#10;- 调整sfud_port.c中的SPI配置和引脚设置&#10;- 移除重复的日志函数声明以避免编译冲突" />
     <MESSAGE value="chore(project): 更新项目配置文件以移除UART相关依赖&#10;&#10;- 从LibFiles中删除了UART相关的头文件和源文件引用&#10;- 从SourceFiles中移除了usart.c源文件的编译包含&#10;- 更新了HeaderFileList和SourceFileList，移除了usart.h和对应源文件&#10;- 精简了项目抽象层和其他CMSIS及HAL驱动模块的引用列表&#10;- 保留了RCC、GPIO、DMA、PWR等核心外设驱动模块配置" />
     <MESSAGE value="feat(adapter): 添加 W25Q16DV 适配器驱动并集成到项目中&#10;&#10;- 新增 W25Q16DV 专用驱动文件（W25Q16DV.c/.h）&#10;- 实现 W25Q16DV Flash 设备结构体初始化与基础读写演示功能&#10;- 在 CMakeLists.txt 中创建独立的 w25q16_adapter 静态库&#10;- 将 w25q16_adapter 库链接至主 adapter 接口库&#10;- 移除旧的全局 W25Q16.c/.h 文件及其相关引用&#10;- 更新 main.c 使用新的 W25Q16DV 接口并调用其 demo 函数&#10;- 修改 SFUD 配置以适配 W25Q16DV 设备索引及关闭 SFDP 支持&#10;- 调整项目源码包含路径以匹配新目录结构" />
@@ -527,7 +714,9 @@
     <MESSAGE value="feat(boot): 启用启动管理器调试日志功能&#10;&#10;- 取消注释BOOT_DEBUG宏定义以启用调试功能&#10;- 修改调试日志输出格式为标准printf格式&#10;- 添加日志标签和级别标识符以提高可读性&#10;- 保持错误日志输出格式的一致性&#10;- 优化日志宏定义的代码结构布局" />
     <MESSAGE value="chore(ide): 更新IDEA工作空间配置&#10;&#10;- 移除变更列表中的冗余文件路径信息&#10;- 修复JSON配置的转义字符格式问题&#10;- 删除多余的外部运行配置定义&#10;- 调整运行配置列表顺序，确保正确启动项设置" />
     <MESSAGE value="chore(ide): 更新CMake运行配置和启动项设置&#10;&#10;- 添加默认CMake应用程序运行配置&#10;- 调整启动项列表顺序，将bootloader设为默认选择&#10;- 交换STM32_Drivers和bootloader在运行列表中的位置&#10;- 配置构建前运行任务选项" />
-    <option name="LAST_COMMIT_MESSAGE" value="chore(ide): 更新CMake运行配置和启动项设置&#10;&#10;- 添加默认CMake应用程序运行配置&#10;- 调整启动项列表顺序，将bootloader设为默认选择&#10;- 交换STM32_Drivers和bootloader在运行列表中的位置&#10;- 配置构建前运行任务选项" />
+    <MESSAGE value="feat(project): 添加AT24C02 EEPROM驱动支持&#10;&#10;- 添加AT24C02驱动源文件和头文件，实现I2C通信协议&#10;- 在项目配置中集成I2C1外设和PB6/PB7引脚配置&#10;- 添加AT24C02驱动的CMakeLists.txt构建配置&#10;- 更新BSP模块集成，将AT24C02驱动加入链接库&#10;- 实现AT24C02读写功能，包括单字节和多字节操作&#10;- 添加设备就绪检测和芯片擦除功能&#10;- 集成DWT延时功能用于精确时序控制" />
+    <MESSAGE value="fix(i2c): 修复AT24C02驱动中的I2C通信问题&#10;&#10;- 修改i2c_start函数，添加allow_busy参数控制忙检测&#10;- 修复i2c_stop函数中的忙检测逻辑，替换STOP标志检查&#10;- 在AT24C_WriteOneByte和AT24C_WriteBytes函数中添加ACK失败检查&#10;- 为内存地址发送和数据传输添加超时检查和错误处理&#10;- 更新主函数中AT24C02演示代码的起始条件调用参数&#10;- 修复DWT_delay头文件中的函数声明语法错误" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix(i2c): 修复AT24C02驱动中的I2C通信问题&#10;&#10;- 修改i2c_start函数，添加allow_busy参数控制忙检测&#10;- 修复i2c_stop函数中的忙检测逻辑，替换STOP标志检查&#10;- 在AT24C_WriteOneByte和AT24C_WriteBytes函数中添加ACK失败检查&#10;- 为内存地址发送和数据传输添加超时检查和错误处理&#10;- 更新主函数中AT24C02演示代码的起始条件调用参数&#10;- 修复DWT_delay头文件中的函数声明语法错误" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
@@ -536,6 +725,11 @@
           <url>file://$PROJECT_DIR$/task/BootManager/Boot_Manager.c</url>
           <line>43</line>
           <option name="timeStamp" value="4" />
+        </line-breakpoint>
+        <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/Core/Src/main.c</url>
+          <line>129</line>
+          <option name="timeStamp" value="24" />
         </line-breakpoint>
         <line-breakpoint type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
           <url>file://$PROJECT_DIR$/02-Libraries/02_2-ThirdParty/SFUD/src/sfud.c</url>
