@@ -36,7 +36,7 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性" />
+    <list default="true" id="61df00e6-f33a-4b08-9ffd-52a80cdd06c0" name="更改" comment="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性&#10;- 更新项目IDE配置文件以反映代码变更&#10;- 调整CMake运行配置顺序，将bootloader设为默认启动项&#10;- 移除过时的VCS提交消息记录" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -247,6 +247,7 @@
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;at24c02&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;D:/_Workspace/code/CubeProject/My/study/bootloader/02-Libraries/02_1-Common&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
@@ -330,6 +331,7 @@
       <workItem from="1766473982660" duration="21095000" />
       <workItem from="1766586033776" duration="31000" />
       <workItem from="1766586905040" duration="3000" />
+      <workItem from="1766587475964" duration="145000" />
     </task>
     <task id="LOCAL-00001" summary="feat(bootloader): 初始化引导管理器并集成STM32 HAL驱动&#10;&#10;- 添加Boot_Manager模块实现跳转到应用程序功能&#10;- 配置STM32F407VET6的系统时钟及基本外设&#10;- 集成CMSIS L1缓存控制接口支持&#10;- 生成基于STM32CubeMX的CMake构建配置&#10;- 添加IDE相关忽略文件和项目结构定义&#10;- 引入必要的HAL库源码和启动文件">
       <option name="closed" value="true" />
@@ -651,7 +653,15 @@
       <option name="project" value="LOCAL" />
       <updated>1766587444633</updated>
     </task>
-    <option name="localTasksCounter" value="41" />
+    <task id="LOCAL-00041" summary="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性&#10;- 更新项目IDE配置文件以反映代码变更&#10;- 调整CMake运行配置顺序，将bootloader设为默认启动项&#10;- 移除过时的VCS提交消息记录">
+      <option name="closed" value="true" />
+      <created>1766587610196</created>
+      <option name="number" value="00041" />
+      <option name="presentableId" value="LOCAL-00041" />
+      <option name="project" value="LOCAL" />
+      <updated>1766587610196</updated>
+    </task>
+    <option name="localTasksCounter" value="42" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -674,7 +684,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="chore(project): 更新项目配置文件以移除UART相关依赖&#10;&#10;- 从LibFiles中删除了UART相关的头文件和源文件引用&#10;- 从SourceFiles中移除了usart.c源文件的编译包含&#10;- 更新了HeaderFileList和SourceFileList，移除了usart.h和对应源文件&#10;- 精简了项目抽象层和其他CMSIS及HAL驱动模块的引用列表&#10;- 保留了RCC、GPIO、DMA、PWR等核心外设驱动模块配置" />
     <MESSAGE value="feat(adapter): 添加 W25Q16DV 适配器驱动并集成到项目中&#10;&#10;- 新增 W25Q16DV 专用驱动文件（W25Q16DV.c/.h）&#10;- 实现 W25Q16DV Flash 设备结构体初始化与基础读写演示功能&#10;- 在 CMakeLists.txt 中创建独立的 w25q16_adapter 静态库&#10;- 将 w25q16_adapter 库链接至主 adapter 接口库&#10;- 移除旧的全局 W25Q16.c/.h 文件及其相关引用&#10;- 更新 main.c 使用新的 W25Q16DV 接口并调用其 demo 函数&#10;- 修改 SFUD 配置以适配 W25Q16DV 设备索引及关闭 SFDP 支持&#10;- 调整项目源码包含路径以匹配新目录结构" />
     <MESSAGE value="fix(sfud): 修正SPI时钟相位配置注释&#10;&#10;- 将CPHA配置注释从1更正为0，以匹配实际设置&#10;- 确保SPI接口初始化与预期时序一致" />
     <MESSAGE value="fix(sfud): 调整SPI预分频配置以提高通信速度&#10;&#10;- 将SPI1的波特率预分频器从DIV4更改为DIV2&#10;- 提高SPI通信速率以优化数据传输性能" />
@@ -699,7 +708,8 @@
     <MESSAGE value="feat(project): 添加AT24C02 EEPROM驱动支持&#10;&#10;- 添加AT24C02驱动源文件和头文件，实现I2C通信协议&#10;- 在项目配置中集成I2C1外设和PB6/PB7引脚配置&#10;- 添加AT24C02驱动的CMakeLists.txt构建配置&#10;- 更新BSP模块集成，将AT24C02驱动加入链接库&#10;- 实现AT24C02读写功能，包括单字节和多字节操作&#10;- 添加设备就绪检测和芯片擦除功能&#10;- 集成DWT延时功能用于精确时序控制" />
     <MESSAGE value="fix(i2c): 修复AT24C02驱动中的I2C通信问题&#10;&#10;- 修改i2c_start函数，添加allow_busy参数控制忙检测&#10;- 修复i2c_stop函数中的忙检测逻辑，替换STOP标志检查&#10;- 在AT24C_WriteOneByte和AT24C_WriteBytes函数中添加ACK失败检查&#10;- 为内存地址发送和数据传输添加超时检查和错误处理&#10;- 更新主函数中AT24C02演示代码的起始条件调用参数&#10;- 修复DWT_delay头文件中的函数声明语法错误" />
     <MESSAGE value="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性" />
-    <option name="LAST_COMMIT_MESSAGE" value="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性" />
+    <MESSAGE value="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性&#10;- 更新项目IDE配置文件以反映代码变更&#10;- 调整CMake运行配置顺序，将bootloader设为默认启动项&#10;- 移除过时的VCS提交消息记录" />
+    <option name="LAST_COMMIT_MESSAGE" value="refactor(AT24C02): 优化I2C通信函数实现&#10;&#10;- 移除未使用的i2c_start静态内联函数的注释代码&#10;- 修改i2c_start函数签名，添加allow_busy参数控制忙状态检查&#10;- 简化i2c_stop函数实现，移除复杂的超时检查逻辑&#10;- 清理冗余的注释代码，提高代码可读性&#10;- 更新项目IDE配置文件以反映代码变更&#10;- 调整CMake运行配置顺序，将bootloader设为默认启动项&#10;- 移除过时的VCS提交消息记录" />
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
