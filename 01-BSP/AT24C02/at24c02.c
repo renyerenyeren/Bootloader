@@ -116,14 +116,6 @@ __STATIC_INLINE void i2c_clear_addr(void)
 /**
  * @brief 发送起始条件
  */
-// __STATIC_INLINE uint8_t i2c_start(void)
-// {
-//     if (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
-//         return 1;
-//
-//     LL_I2C_GenerateStartCondition(I2C_DEV);
-//     return i2c_wait_sb(10000);
-// }
 __STATIC_INLINE uint8_t i2c_start(uint8_t allow_busy)
 {
     if (!allow_busy)
@@ -140,17 +132,6 @@ __STATIC_INLINE uint8_t i2c_start(uint8_t allow_busy)
 /**
  * @brief 发送停止条件
  */
-// __STATIC_INLINE uint8_t i2c_stop(void)
-// {
-//     LL_I2C_GenerateStopCondition(I2C_DEV);
-//
-//     uint32_t start = DWT->CYCCNT;
-//     while (!LL_I2C_IsActiveFlag_STOP(I2C_DEV))
-//         if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
-//
-//     LL_I2C_ClearFlag_STOP(I2C_DEV);
-//     return 0;
-// }
 __STATIC_INLINE uint8_t i2c_stop(void)
 {
     LL_I2C_GenerateStopCondition(I2C_DEV);
