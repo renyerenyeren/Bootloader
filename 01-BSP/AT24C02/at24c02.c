@@ -39,24 +39,20 @@ if ((ptr) == NULL) {                                  \
 #define ASSERT_NOT_NULL(ptr)  ((void)0)
 #endif
 
-// 安全的DWT循环计时宏
-#define DWT_TIMEOUT_CHECK(start, timeout_us)              \
-(((DWT->CYCCNT) >= (start)) ?                             \
-((DWT->CYCCNT) - (start) > (timeout_us) * CPU_FREQ_MHZ) : \
- ((UINT32_MAX - (start) + (DWT->CYCCNT) + 1) > (timeout_us) * CPU_FREQ_MHZ))
+// 超时检查宏
+#define AT24C_TIMEOUT(start,timeout_us) DWT_TIMEOUT_CHECK((start),(timeout_us))
 //******************************** Macros ***********************************//
 //---------------------------------------------------------------------------//
-//****************************** 内部辅助函数声明 *******************************//
+//****************************** 内部辅助函数声明 ******************************//
 __STATIC_INLINE uint8_t i2c_wait_txe(uint32_t timeout_us);
 __STATIC_INLINE uint8_t i2c_wait_rxne(uint32_t timeout_us);
 __STATIC_INLINE uint8_t i2c_wait_btf(uint32_t timeout_us);
 __STATIC_INLINE uint8_t i2c_wait_sb(uint32_t timeout_us);
-// __STATIC_INLINE uint8_t i2c_start(void);
 __STATIC_INLINE uint8_t i2c_start(uint8_t allow_busy);
 __STATIC_INLINE uint8_t i2c_stop(void);
 __STATIC_INLINE uint8_t i2c_send_addr(uint8_t addr, uint8_t rw);
 __STATIC_INLINE void i2c_clear_addr(void);
-//****************************** 内部辅助函数声明 *******************************//
+//****************************** 内部辅助函数声明 ******************************//
 //---------------------------------------------------------------------------//
 //******************************** Functions ********************************//
 
@@ -67,7 +63,7 @@ __STATIC_INLINE uint8_t i2c_wait_txe(uint32_t timeout_us)
 {
     uint32_t start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_TXE(I2C_DEV))
-        if (DWT_TIMEOUT_CHECK(start, timeout_us)) return 1;
+        if (AT24C_TIMEOUT(start, timeout_us)) return 1;
     return 0;
 }
 
@@ -78,7 +74,7 @@ __STATIC_INLINE uint8_t i2c_wait_rxne(uint32_t timeout_us)
 {
     uint32_t start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_RXNE(I2C_DEV))
-        if (DWT_TIMEOUT_CHECK(start, timeout_us)) return 1;
+        if (AT24C_TIMEOUT(start, timeout_us)) return 1;
     return 0;
 }
 
@@ -89,7 +85,7 @@ __STATIC_INLINE uint8_t i2c_wait_btf(uint32_t timeout_us)
 {
     uint32_t start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_BTF(I2C_DEV))
-        if (DWT_TIMEOUT_CHECK(start, timeout_us)) return 1;
+        if (AT24C_TIMEOUT(start, timeout_us)) return 1;
     return 0;
 }
 
@@ -100,7 +96,7 @@ __STATIC_INLINE uint8_t i2c_wait_sb(uint32_t timeout_us)
 {
     uint32_t start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_SB(I2C_DEV))
-        if (DWT_TIMEOUT_CHECK(start, timeout_us)) return 1;
+        if (AT24C_TIMEOUT(start, timeout_us)) return 1;
     return 0;
 }
 
@@ -122,7 +118,7 @@ __STATIC_INLINE uint8_t i2c_start(uint8_t allow_busy)
     {
         uint32_t start = DWT->CYCCNT;
         while (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
-            if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
+            if (AT24C_TIMEOUT(start, 10000)) return 1;
     }
 
     LL_I2C_GenerateStartCondition(I2C_DEV);
@@ -138,7 +134,7 @@ __STATIC_INLINE uint8_t i2c_stop(void)
 
     uint32_t start = DWT->CYCCNT;
     while (LL_I2C_IsActiveFlag_BUSY(I2C_DEV))
-        if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
+        if (AT24C_TIMEOUT(start, 10000)) return 1;
 
     return 0;
 }
@@ -153,7 +149,7 @@ __STATIC_INLINE uint8_t i2c_send_addr(uint8_t addr, uint8_t rw)
     uint32_t start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_ADDR(I2C_DEV))
     {
-        if (DWT_TIMEOUT_CHECK(start, 10000)) return 1;
+        if (AT24C_TIMEOUT(start, 10000)) return 1;
         if (LL_I2C_IsActiveFlag_AF(I2C_DEV))
         {
             LL_I2C_ClearFlag_AF(I2C_DEV);
@@ -233,7 +229,7 @@ uint8_t AT24C_WriteOneByte(uint16_t addr, uint8_t data)
     uint32_t start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_TXE(I2C_DEV))
     {
-        if (DWT_TIMEOUT_CHECK(start, 10000))
+        if (AT24C_TIMEOUT(start, 10000))
         {
             i2c_stop();
             return 1;
@@ -255,7 +251,7 @@ uint8_t AT24C_WriteOneByte(uint16_t addr, uint8_t data)
     start = DWT->CYCCNT;
     while (!LL_I2C_IsActiveFlag_BTF(I2C_DEV))
     {
-        if (DWT_TIMEOUT_CHECK(start, 10000))
+        if (AT24C_TIMEOUT(start, 10000))
         {
             i2c_stop();
             return 1;
@@ -401,7 +397,7 @@ uint8_t AT24C_WriteBytes(uint16_t addr, uint8_t *buf, uint16_t len)
         uint32_t start = DWT->CYCCNT;
         while (!LL_I2C_IsActiveFlag_TXE(I2C_DEV))
         {
-            if (DWT_TIMEOUT_CHECK(start, 10000))
+            if (AT24C_TIMEOUT(start, 10000))
             {
                 i2c_stop();
                 return 1;
@@ -425,7 +421,7 @@ uint8_t AT24C_WriteBytes(uint16_t addr, uint8_t *buf, uint16_t len)
             start = DWT->CYCCNT;
             while (!LL_I2C_IsActiveFlag_BTF(I2C_DEV))
             {
-                if (DWT_TIMEOUT_CHECK(start, 10000))
+                if (AT24C_TIMEOUT(start, 10000))
                 {
                     i2c_stop();
                     return 1;
@@ -620,4 +616,53 @@ uint8_t AT24C_ChipErase(void)
             return 1;
     }
     return 0;
+}
+
+/**
+ * @brief AT24C02功能演示函数
+ * 此函数用于演示AT24C02 EEPROM的基本读写功能，包括设备就绪检测、数据写入和读取
+ * @note 该函数会持续循环显示读取到的数据
+ * @return 无返回值
+ */
+
+void at24c02_demo(void)
+{
+    if (LL_I2C_IsEnabled(I2C1)) {
+        printf("I2C1 is ENABLED.\n");
+    } else {
+        printf("I2C1 is DISABLED.\n");
+    }
+
+    uint8_t demo_data[] = {"杰圈是区"};
+    uint8_t read_data[sizeof(demo_data)] = {0};
+    LOG_DEBUG("写入前的数据：%s", read_data);
+    uint8_t ret;
+    // DWT_Delay_ms(1000);
+    ret = AT24C_IsDeviceReady();
+    if (ret != 0)
+    {
+        LOG_ERROR("设备未就绪:%d", ret);
+    }
+    else
+    {
+        LOG_DEBUG("设备就绪:%d", ret);
+    }
+    // DWT_Delay_ms(1000);
+    ret = AT24C_WriteBytes(0x00, demo_data, sizeof(demo_data));
+    if (ret != 0)
+    {
+        LOG_ERROR("写入失败");
+    }
+    // DWT_Delay_ms(1000);
+    ret = AT24C_ReadBytes(0x00, read_data, sizeof(demo_data));
+    if (ret != 0)
+    {
+        LOG_ERROR("读取失败");
+    }
+    // DWT_Delay_ms(1000);
+    while (1)
+    {
+        LOG_DEBUG("写入数据：%s", read_data);
+        DWT_Delay_ms(1000);
+    }
 }

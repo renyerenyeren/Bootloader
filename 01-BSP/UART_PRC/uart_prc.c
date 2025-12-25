@@ -75,16 +75,16 @@ void uart1_rx_start(void)
 {
     //  1. 配置DMA传输的地址和长度
     LL_DMA_ConfigAddresses(DMA2, LL_DMA_STREAM_2,
-        (uint32_t)&USART1->DR,
+        (uint32_t)&UART_HDL->DR,
         (uint32_t)&uart1_rx_cb.data_buf[uart1_rx_cb.data_tail],
         LL_DMA_DIRECTION_PERIPH_TO_MEMORY);
     LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, UART_RX_MAX_SIZE+1);
 
     // 2. 使能USART的DMA接收请求
-    LL_USART_EnableDMAReq_RX(USART1);
+    LL_USART_EnableDMAReq_RX(UART_HDL);
 
     // 3. 使能USARTT1的空闲中断
-    LL_USART_EnableIT_IDLE(USART1);
+    LL_USART_EnableIT_IDLE(UART_HDL);
 
     // 4. 禁用不需要的DMA传输中断
     LL_DMA_DisableIT_HT(DMA2, LL_DMA_STREAM_2);  // 禁用半传输中断
@@ -154,10 +154,10 @@ void uart1_rx_idle_irq_handler(void)
     uint16_t size = 0;
 
     // 1. 清除空闲中断标志
-    LL_USART_ClearFlag_IDLE(USART1);
+    LL_USART_ClearFlag_IDLE(UART_HDL);
     // // 注意：必须先读SR，再读DR才能清除IDLE标志
-    // volatile uint32_t isr_reg = USART1->SR;    // 1. 读取状态寄存器
-    // volatile uint32_t data_reg = USART1->DR;   // 2. 读取数据寄存器（清除IDLE）
+    // volatile uint32_t isr_reg = UART_HDL->SR;    // 1. 读取状态寄存器
+    // volatile uint32_t data_reg = UART_HDL->DR;   // 2. 读取数据寄存器（清除IDLE）
     // (void)isr_reg;  // 防止编译器警告
     // (void)data_reg;
 
@@ -194,7 +194,7 @@ void uart1_rx_idle_irq_handler(void)
     LL_DMA_ClearFlag_FE2(DMA2);
     // 7.4 重新配置DMA传输
     LL_DMA_ConfigAddresses(DMA2, LL_DMA_STREAM_2,
-         (uint32_t)&USART1->DR,
+         (uint32_t)&UART_HDL->DR,
          (uint32_t)&uart1_rx_cb.data_buf[uart1_rx_cb.data_tail],
          LL_DMA_DIRECTION_PERIPH_TO_MEMORY);
     LL_DMA_SetDataLength(DMA2, LL_DMA_STREAM_2, UART_RX_MAX_SIZE+1);
@@ -210,7 +210,7 @@ void uart1_rx_idle_irq_handler(void)
 #endif /* __GNUC__*/
 
 /******************************************************************
- * @brief  重定向C标准库printf函数到USART1
+ * @brief  重定向C标准库printf函数到UART_HDL
  *         功能：让printf输出的字符通过串口1发送，实现串口打印调试
  * @param  适配不同编译器：
  *         - GCC：ch = 要发送的单个ASCII字符
@@ -219,18 +219,18 @@ void uart1_rx_idle_irq_handler(void)
 ******************************************************************/
 PUTCHAR_PROTOTYPE
 {
-    // // 阻塞式发送单个字符到USART1
+    // // 阻塞式发送单个字符到UART_HDL
     // HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 0xFFFF);  // 0xFFFF为最大超时时间（65535ms）
     // return ch;  // 必须返回发送的字符，确保标准库正常工作
-    // 使用LL库轮询方式发送单个字符到USART1
+    // 使用LL库轮询方式发送单个字符到UART_HDL
     // 1. 等待发送缓冲区为空（TXE标志置位）
-    while (!LL_USART_IsActiveFlag_TXE(USART1));
+    while (!LL_USART_IsActiveFlag_TXE(UART_HDL));
 
     // 2. 写入数据到发送数据寄存器（触发发送）
-    LL_USART_TransmitData8(USART1, (uint8_t)ch);
+    LL_USART_TransmitData8(UART_HDL, (uint8_t)ch);
 
     // 3. 等待发送完成（TC标志置位）
-    while (!LL_USART_IsActiveFlag_TC(USART1));
+    while (!LL_USART_IsActiveFlag_TC(UART_HDL));
 
     return ch;  // 必须返回发送的字符，确保标准库正常工作
 }

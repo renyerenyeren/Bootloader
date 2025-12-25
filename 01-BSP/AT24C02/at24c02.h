@@ -39,6 +39,7 @@ uint8_t AT24C_ReadOneByte(uint16_t memAddress, uint8_t *byteData);
 uint8_t AT24C_WriteBytes(uint16_t memAddress, uint8_t *pBuffer, uint16_t bufferLen);
 uint8_t AT24C_ReadBytes(uint16_t memAddress, uint8_t *pBuffer, uint16_t bufferLen);
 uint8_t AT24C_ChipErase(void);
+void at24c02_demo(void);
 //******************************** 函数声明 ***********************************//
 
 #endif //BOOTLOADER_AT24C02_H

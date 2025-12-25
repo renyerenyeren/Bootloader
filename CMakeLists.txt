@@ -12,6 +12,9 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
 
+# 是否将构建模式定义为 Release 版本：此处显式设置为 Release 模式
+# 注：Release 版本下编译器会自动将代码优化等级调整至最高（如 GCC 的 -Os），以最大化程序运行性能
+#set(CMAKE_BUILD_TYPE "Release")
 
 # Define the build type
 if(NOT CMAKE_BUILD_TYPE)
