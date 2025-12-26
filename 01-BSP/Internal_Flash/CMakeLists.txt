@@ -22,5 +22,4 @@ target_include_directories(InternalFlashLib PUBLIC
 # 链接依赖库（根据实际需求添加，例如硬件驱动库）
 target_link_libraries(InternalFlashLib PRIVATE
         STM32_Drivers
-        libraries
 )
