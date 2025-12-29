@@ -30,6 +30,7 @@
 
 #include "at24c02.h"
 #include "DWT_delay.h"
+#include "internal_flash.h"
 #include "w25q16.h"
 /* USER CODE END Includes */
 
@@ -121,7 +122,8 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   DWT_Delay_Init();
-  W25Q16_Test();
+  // W25Q16_Te
+  internal_flash_demo();
   /* USER CODE END 2 */
 
   /* Infinite loop */

@@ -247,3 +247,31 @@ flash_status_t flash_program(uint32_t addr, const uint32_t *data, uint32_t words
     return FLASH_OK;
 }
 
+/**
+ * @brief 读取Flash数据
+ * 此函数用于从Flash指定地址读取数据
+ * @param[in] addr 源地址，必须是4字节对齐
+ * @param[out] data 指向存储读取数据的缓冲区指针
+ * @param[in] words 要读取的字数（32位字）
+ * @return flash_status_t 操作状态，FLASH_OK表示读取成功，FLASH_ERR表示读取失败
+ */
+flash_status_t flash_read(uint32_t addr, uint32_t *data, uint32_t words)
+{
+    // 1. 参数校验
+    if (!data || !words || (addr & 0x3))
+    {
+        return FLASH_ERR;
+    }
+
+    // 2. 读取每个字
+    for (uint32_t i = 0; i < words; i++)
+    {
+        // 2.1 计算源地址
+        uint32_t source = addr + i * 4;
+        
+        // 2.2 读取数据
+        data[i] = *(__IO uint32_t *)source;
+    }
+
+    return FLASH_OK;
+}

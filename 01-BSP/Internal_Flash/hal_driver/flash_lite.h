@@ -42,6 +42,7 @@ flash_status_t flash_lock(void);
 // 核心API
 flash_status_t flash_erase(flash_erase_cfg_t *cfg);
 flash_status_t flash_program(uint32_t addr, const uint32_t *data, uint32_t words);
+flash_status_t flash_read(uint32_t addr, uint32_t *data, uint32_t words);
 //******************************** 函数声明 ***********************************//
 
 #endif //BOOTLOADER_FLASH_LITE_H
