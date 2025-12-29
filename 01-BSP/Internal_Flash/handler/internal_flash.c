@@ -6,13 +6,30 @@
 #include "internal_flash.h"
 #include "flash_lite.h"
 #include "stm32f407xx.h"
+#include <stdio.h>
 #include <stdbool.h>
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
+#ifdef  LOG_TAG
+#undef  LOG_TAG
+#define LOG_TAG       "INFLASH"
+#else
+#define LOG_TAG       "INFLASH"
+#endif
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Macros ***********************************//
+#define FLASH_DEBUG
+#ifdef  FLASH_DEBUG
+#define LOG_DEBUG(fmt, ...)  printf("[%s][%s:%d][DEBUG] " fmt "\r\n", \
+                             LOG_TAG, __func__, __LINE__, ##__VA_ARGS__)
+#define LOG_ERROR(fmt, ...)  printf("[%s][%s:%d][ERROR] " fmt "\r\n", \
+                             LOG_TAG, __func__, __LINE__, ##__VA_ARGS__)
+#else
+#define LOG_DEBUG(fmt, ...)   ((void)0)
+#define LOG_ERROR(fmt, ...)   ((void)0)
+#endif
 //******************************** Macros ***********************************//
 //---------------------------------------------------------------------------//
 //****************************** 内部辅助函数声明 ******************************//
