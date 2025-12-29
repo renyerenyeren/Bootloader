@@ -5,8 +5,7 @@ add_library(YmodemLib STATIC)
 
 # 添加 Ymodem 模块的源文件
 target_sources(YmodemLib PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/ymodem.c
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/ymodem_common.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/
 
 )
 

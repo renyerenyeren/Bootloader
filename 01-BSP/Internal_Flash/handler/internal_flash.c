@@ -161,7 +161,7 @@ void internal_flash_demo(void)
     for (uint8_t i = 0; i < 3; i++) {
         if (write_data[i] != read_data[i]) {
             verify_pass = 0;
-            LOG_ERROR("数据验证失败，索引[%u]：写入=0x%08X，读取=0x%08X",
+            LOG_ERROR("数据验证失败，索引[%u]：写入=0x%08lX，读取=0x%08lX",
                      i, write_data[i], read_data[i]);
             break;
         }
