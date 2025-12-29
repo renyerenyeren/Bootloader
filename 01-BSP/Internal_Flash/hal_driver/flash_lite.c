@@ -2,11 +2,15 @@
 // Created by redmiX on 2025/12/26.
 //
 
+//******************************** Includes *********************************//
 #include "flash_lite.h"
+#include "DWT_delay.h"
 #include "stm32f407xx.h"
 #include "stm32f4xx_hal_flash.h"
 #include <stdbool.h>
-
+//******************************** Includes *********************************//
+//---------------------------------------------------------------------------//
+//******************************** Defines **********************************//
 // 基础定义
 // #define FLASH_KEY1     0x45670123
 // #define FLASH_KEY2     0xCDEF89AB
@@ -15,154 +19,231 @@
 // #define FLASH_CR_SER   (1U << 1)
 // #define FLASH_CR_STRT  (1U << 16)
 // #define FLASH_SR_BSY   (1U << 16)
-#define FLASH_CR_SNB_POS 3
-#define FLASH_CR_SNB_MSK (0xFUL << FLASH_CR_SNB_POS)
+// #define FLASH_CR_SNB_Pos 3
+// #define FLASH_CR_SNB_Msk (0xFUL << FLASH_CR_SNB_Pos)
+//******************************** Defines **********************************//
+//---------------------------------------------------------------------------//
+//******************************** Macros ***********************************//
+// 超时检查宏
+#define FLASH_TIMEOUT_MS(start, timeout_ms) \
+    DWT_TIMEOUT_CHECK((start), (timeout_ms) * 1000)
+//******************************** Macros ***********************************//
+//---------------------------------------------------------------------------//
+//****************************** 内部辅助函数声明 ******************************//
+__STATIC_INLINE bool flash_wait(uint32_t timeout_ms);
+//****************************** 内部辅助函数声明 ******************************//
+//---------------------------------------------------------------------------//
+//******************************** Variables ********************************//
+//******************************** Variables ********************************//
+//---------------------------------------------------------------------------//
+//******************************** Functions ********************************//
 
-// 等待Flash操作完成
-static bool flash_wait(uint32_t timeout_ms) {
-    volatile uint32_t count = 0;
-    while (FLASH->SR & FLASH_SR_BSY) {
-        if (++count > timeout_ms * 10000) {
+/**
+ * @brief 等待Flash操作完成
+ * 此函数用于等待Flash操作完成，通过检查BSY标志位并在超时时间内轮询
+ * @param[in] timeout_ms 超时时间，单位毫秒
+ * @return bool 操作状态，true表示成功完成，false表示超时
+ */
+__STATIC_INLINE bool flash_wait(uint32_t timeout_ms)
+{
+    uint32_t start = DWT->CYCCNT;
+    while (FLASH->SR & FLASH_SR_BSY)
+    {
+        if (FLASH_TIMEOUT_MS(start, timeout_ms))
             return false;
-        }
     }
     return true;
 }
 
-// 内部：解锁Flash
-flash_status_t _flash_unlock(void) {
-    // 检查是否已解锁
-    if (!(FLASH->CR & FLASH_CR_LOCK)) {
+/**
+ * @brief 解锁Flash
+ * 此函数用于解锁Flash存储器，使其可以进行编程和擦除操作
+ * @return flash_status_t 操作状态，FLASH_OK表示解锁成功，FLASH_ERR表示解锁失败
+ */
+flash_status_t flash_unlock(void)
+{
+    // 1. 检查Flash是否已解锁
+    if (!(FLASH->CR & FLASH_CR_LOCK))
+    {
         return FLASH_OK;
     }
 
-    // 解锁
+    // 2. 解锁Flash
+    // 2.1 写入第一个解锁键值
     FLASH->KEYR = FLASH_KEY1;
+    // 2.2 写入第二个解锁键值
     FLASH->KEYR = FLASH_KEY2;
 
-    // 验证解锁
-    if (FLASH->CR & FLASH_CR_LOCK) {
+    // 3. 验证解锁状态
+    if (FLASH->CR & FLASH_CR_LOCK)
+    {
         return FLASH_ERR;
     }
 
     return FLASH_OK;
 }
 
-// 内部：锁定Flash
-flash_status_t _flash_lock(void) {
-    if (!flash_wait(10)) {
+/**
+ * @brief 锁定Flash
+ * 此函数用于锁定Flash存储器，防止意外的编程和擦除操作
+ * @return flash_status_t 操作状态，FLASH_OK表示锁定成功，FLASH_ERR表示锁定失败
+ */
+flash_status_t flash_lock(void)
+{
+    // 1. 等待Flash操作完成
+    if (!flash_wait(10))
+    {
         return FLASH_ERR;
     }
 
+    // 2. 锁定Flash
     FLASH->CR |= FLASH_CR_LOCK;
     return FLASH_OK;
 }
 
-// 核心API：擦除扇区
-flash_status_t flash_erase(flash_erase_cfg_t *cfg) {
-    if (!cfg || cfg->start_sector > 11) {
+/**
+ * @brief 擦除Flash扇区
+ * 此函数用于擦除指定的Flash扇区
+ * @param[in] cfg 指向擦除配置结构体的指针
+ * @return flash_status_t 操作状态，FLASH_OK表示擦除成功，FLASH_ERR表示擦除失败
+ */
+flash_status_t flash_erase(flash_erase_cfg_t *cfg)
+{
+    // 1. 参数校验
+    if (!cfg || cfg->start_sector > 11)
+    {
         return FLASH_ERR;
     }
 
     flash_status_t status = FLASH_OK;
 
-    // 解锁
-    if (_flash_unlock() != FLASH_OK) {
+    // 2. 解锁Flash
+    if (flash_unlock() != FLASH_OK)
+    {
         return FLASH_ERR;
     }
 
-    // 禁用中断
+    // 3. 禁用中断
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
 
-    // 擦除每个扇区
-    for (uint32_t i = 0; i < cfg->num_sectors; i++) {
+    // 4. 擦除每个扇区
+    for (uint32_t i = 0; i < cfg->num_sectors; i++)
+    {
+        // 4.1 计算当前扇区号
         uint32_t sector = cfg->start_sector + i;
         if (sector > 11) break;
 
-        // 等待空闲
-        if (!flash_wait(1000)) {
+        // 4.2 等待Flash空闲
+        if (!flash_wait(1000))
+        {
             status = FLASH_ERR;
             break;
         }
 
-        // 配置扇区
-        FLASH->CR &= ~FLASH_CR_SNB_MSK;
-        FLASH->CR |= (sector << FLASH_CR_SNB_POS);
+        // 4.3 配置扇区擦除参数
+        // 4.3.1 清除当前扇区选择位
+        FLASH->CR &= ~FLASH_CR_SNB_Msk;
+        // 4.3.2 设置目标扇区
+        FLASH->CR |= (sector << FLASH_CR_SNB_Pos);
+        // 4.3.3 设置扇区擦除模式
         FLASH->CR |= FLASH_CR_SER;
 
-        // 启动擦除
+        // 4.4 启动擦除操作
         FLASH->CR |= FLASH_CR_STRT;
 
-        // 等待完成
-        if (!flash_wait(1000)) {
+        // 4.5 等待擦除完成
+        if (!flash_wait(1000))
+        {
             status = FLASH_ERR;
             break;
         }
     }
 
-    // 清除擦除模式
+    // 5. 清除擦除模式
     FLASH->CR &= ~FLASH_CR_SER;
 
-    // 恢复中断
+    // 6. 恢复中断
     if (!(primask & 1)) __enable_irq();
 
-    // 锁定
-    _flash_lock();
+    // 7. 锁定Flash
+    flash_lock();
 
     return status;
 }
 
-// 核心API：编程数据
-flash_status_t flash_program(uint32_t addr, const uint32_t *data, uint32_t words) {
-    if (!data || !words || (addr & 0x3)) {
+/**
+ * @brief 编程Flash数据
+ * 此函数用于向Flash指定地址写入数据
+ * @param[in] addr 目标地址，必须是4字节对齐
+ * @param[in] data 指向要编程数据的指针
+ * @param[in] words 要编程的字数（32位字）
+ * @return flash_status_t 操作状态，FLASH_OK表示编程成功，FLASH_ERR表示编程失败
+ */
+flash_status_t flash_program(uint32_t addr, const uint32_t *data, uint32_t words)
+{
+    // 1. 参数校验
+    if (!data || !words || (addr & 0x3))
+    {
         return FLASH_ERR;
     }
 
-    // 解锁
-    if (_flash_unlock() != FLASH_OK) {
+    // 2. 解锁Flash
+    if (flash_unlock() != FLASH_OK)
+    {
         return FLASH_ERR;
     }
 
-    // 禁用中断
+    // 3. 禁用中断
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
 
-    // 设置编程模式
+    // 4. 设置编程模式
     FLASH->CR |= FLASH_CR_PG;
 
-    // 编程每个字
-    for (uint32_t i = 0; i < words; i++) {
+    // 5. 编程每个字
+    for (uint32_t i = 0; i < words; i++)
+    {
+        // 5.1 计算目标地址
         uint32_t target = addr + i * 4;
 
-        // 等待空闲
-        if (!flash_wait(10)) {
+        // 5.2 等待Flash空闲
+        if (!flash_wait(10))
+        {
+            // 5.2.1 清除编程模式
             FLASH->CR &= ~FLASH_CR_PG;
+            // 5.2.2 恢复中断
             if (!(primask & 1)) __enable_irq();
-            _flash_lock();
+            // 5.2.3 锁定Flash
+            flash_lock();
             return FLASH_ERR;
         }
 
-        // 编程
+        // 5.3 执行编程操作
         *(__IO uint32_t *)target = data[i];
 
-        // 等待完成
-        if (!flash_wait(10)) {
+        // 5.4 等待编程完成
+        if (!flash_wait(10))
+        {
+            // 5.4.1 清除编程模式
             FLASH->CR &= ~FLASH_CR_PG;
+            // 5.4.2 恢复中断
             if (!(primask & 1)) __enable_irq();
-            _flash_lock();
+            // 5.4.3 锁定Flash
+            flash_lock();
             return FLASH_ERR;
         }
     }
 
-    // 清除编程模式
+    // 6. 清除编程模式
     FLASH->CR &= ~FLASH_CR_PG;
 
-    // 恢复中断
+    // 7. 恢复中断
     if (!(primask & 1)) __enable_irq();
 
-    // 锁定
-    _flash_lock();
+    // 8. 锁定Flash
+    flash_lock();
 
     return FLASH_OK;
 }
+
