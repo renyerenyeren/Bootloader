@@ -127,32 +127,33 @@ flash_status_t flash_erase(flash_erase_cfg_t *cfg)
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
 
-    // 4. 擦除每个扇区
+    // 4. 设置编程并行度为32位
+    FLASH->CR &= ~FLASH_CR_PSIZE_Msk;
+    FLASH->CR |= FLASH_PSIZE_WORD;
+
+    // 5. 擦除每个扇区
     for (uint32_t i = 0; i < cfg->num_sectors; i++)
     {
-        // 4.1 计算当前扇区号
+        // 5.1 计算当前扇区号
         uint32_t sector = cfg->start_sector + i;
         if (sector > 11) break;
 
-        // 4.2 等待Flash空闲
+        // 5.2 等待Flash空闲
         if (!flash_wait(1000))
         {
             status = FLASH_ERR;
             break;
         }
 
-        // 4.3 配置扇区擦除参数
-        // 4.3.1 清除当前扇区选择位
+        // 5.3 配置扇区擦除参数
         FLASH->CR &= ~FLASH_CR_SNB_Msk;
-        // 4.3.2 设置目标扇区
         FLASH->CR |= (sector << FLASH_CR_SNB_Pos);
-        // 4.3.3 设置扇区擦除模式
         FLASH->CR |= FLASH_CR_SER;
 
-        // 4.4 启动擦除操作
+        // 5.4 启动擦除操作
         FLASH->CR |= FLASH_CR_STRT;
 
-        // 4.5 等待擦除完成
+        // 5.5 等待擦除完成
         if (!flash_wait(1000))
         {
             status = FLASH_ERR;
@@ -160,13 +161,13 @@ flash_status_t flash_erase(flash_erase_cfg_t *cfg)
         }
     }
 
-    // 5. 清除擦除模式
+    // 6. 清除擦除模式
     FLASH->CR &= ~FLASH_CR_SER;
 
-    // 6. 恢复中断
+    // 7. 恢复中断
     if (!(primask & 1)) __enable_irq();
 
-    // 7. 锁定Flash
+    // 8. 锁定Flash
     flash_lock();
 
     return status;
@@ -198,50 +199,58 @@ flash_status_t flash_program(uint32_t addr, const uint32_t *data, uint32_t words
     uint32_t primask = __get_PRIMASK();
     __disable_irq();
 
-    // 4. 设置编程模式
+    // 4. 设置编程并行度为32位（STM32F4在2.7V-3.6V需要这个设置）
+    FLASH->CR &= ~FLASH_CR_PSIZE_Msk;  // 清除PSIZE位
+    FLASH->CR |= FLASH_PSIZE_WORD;     // 设置为32位编程
+
+    // 5. 设置编程模式
     FLASH->CR |= FLASH_CR_PG;
 
-    // 5. 编程每个字
+    // 6. 编程每个字
     for (uint32_t i = 0; i < words; i++)
     {
-        // 5.1 计算目标地址
+        // 6.1 计算目标地址
         uint32_t target = addr + i * 4;
 
-        // 5.2 等待Flash空闲
+        // 6.2 等待Flash空闲
         if (!flash_wait(10))
         {
-            // 5.2.1 清除编程模式
             FLASH->CR &= ~FLASH_CR_PG;
-            // 5.2.2 恢复中断
             if (!(primask & 1)) __enable_irq();
-            // 5.2.3 锁定Flash
             flash_lock();
             return FLASH_ERR;
         }
 
-        // 5.3 执行编程操作
+        // 6.3 执行编程操作
         *(__IO uint32_t *)target = data[i];
 
-        // 5.4 等待编程完成
+        // 6.4 等待编程完成
         if (!flash_wait(10))
         {
-            // 5.4.1 清除编程模式
             FLASH->CR &= ~FLASH_CR_PG;
-            // 5.4.2 恢复中断
             if (!(primask & 1)) __enable_irq();
-            // 5.4.3 锁定Flash
+            flash_lock();
+            return FLASH_ERR;
+        }
+
+        // 6.5 立即验证（可选，用于调试）
+        uint32_t readback = *(__IO uint32_t *)target;
+        if (readback != data[i])
+        {
+            FLASH->CR &= ~FLASH_CR_PG;
+            if (!(primask & 1)) __enable_irq();
             flash_lock();
             return FLASH_ERR;
         }
     }
 
-    // 6. 清除编程模式
+    // 7. 清除编程模式
     FLASH->CR &= ~FLASH_CR_PG;
 
-    // 7. 恢复中断
+    // 8. 恢复中断
     if (!(primask & 1)) __enable_irq();
 
-    // 8. 锁定Flash
+    // 9. 锁定Flash
     flash_lock();
 
     return FLASH_OK;
