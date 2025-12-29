@@ -122,7 +122,7 @@ int main(void)
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
   DWT_Delay_Init();
-  // W25Q16_Te
+  // W25Q16_Test();
   internal_flash_demo();
   /* USER CODE END 2 */
 
