@@ -3,7 +3,7 @@
 //
 
 //******************************** Includes *********************************//
-#include "w25q16.h"
+#include "w25q16_driver.h"
 #include "DWT_delay.h"
 #include "stm32f4xx_ll_gpio.h"
 #include "stm32f4xx_ll_spi.h"
@@ -65,11 +65,6 @@ __STATIC_INLINE w25q_status_t W25Q16_SPI_Receive(uint8_t *pData, uint16_t size, 
 //****************************** 内部辅助函数声明 *******************************//
 //---------------------------------------------------------------------------//
 //******************************** Variables ********************************//
-// TODO :修改分区
-uint32_t w25q16_part_addr_base[W25Q16_PART_NUM] = {0x00000000, 0x00100000,
-                                                       0x00200000, 0x00300000};
-uint32_t w25q16_part_size[W25Q16_PART_NUM] = {0x00100000, 0x00100000,
-                                                  0x00100000, 0x00d00000};
 //******************************** Variables ********************************//
 //---------------------------------------------------------------------------//
 //******************************** Functions ********************************//
@@ -192,12 +187,6 @@ __STATIC_INLINE w25q_status_t W25Q16_SPI_Receive(uint8_t *pData, uint16_t size, 
  */
 void W25Q16_Init(void)
 {
-    static bool dwt_initialized = true; //false
-    if (!dwt_initialized) {
-        DWT_Delay_Init();
-        dwt_initialized = true;
-    }
-    
     W25Q16_DISABLE(); // 默认拉高CS，不选中
     LOG_DEBUG("W25Q16 initialized");
 }

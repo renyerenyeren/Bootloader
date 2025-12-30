@@ -3,7 +3,7 @@
 //
 
 //******************************** Includes *********************************//
-#include "at24c02.h"
+#include "at24c02_driver.h"
 #include "DWT_delay.h"
 #include "stm32f4xx_ll_utils.h"
 

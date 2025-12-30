@@ -28,10 +28,10 @@
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
 
-#include "at24c02.h"
+#include "at24c02_driver.h"
 #include "DWT_delay.h"
 #include "internal_flash.h"
-#include "w25q16.h"
+#include "w25q16_driver.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -123,7 +123,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   DWT_Delay_Init();
   // W25Q16_Test();
-  internal_flash_demo();
+  // internal_flash_demo();
   /* USER CODE END 2 */
 
   /* Infinite loop */
