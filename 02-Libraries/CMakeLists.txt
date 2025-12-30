@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 
 # 引入 Common-DWT_delay 子模块
 add_subdirectory(02_1-Common/DWT_delay)
+# 引入 Common-Xmodem 子模块
+add_subdirectory(02_1-Common/Xmodem)
 
 # 引入 ThirdParty-Ymodem 子模块
 add_subdirectory(02_2-ThirdParty/Ymodem)
@@ -17,6 +19,7 @@ add_library(libraries INTERFACE)
 target_link_libraries(libraries INTERFACE
         ##Common
         DWT_delay
+        XmodemLib
 
         ##ThirdParty
         YmodemLib
