@@ -49,9 +49,13 @@ add_subdirectory(01-BSP)
 # ------------------------------
 add_subdirectory(02-Libraries)
 # ------------------------------
-# 新增：引入 LIBRARIES 模块
+# 新增：引入 Adapter 模块
 # ------------------------------
 add_subdirectory(03-Adapter)
+# ------------------------------
+# 新增：引入 OTA 模块
+# ------------------------------
+add_subdirectory(04-OTA_Manager)
 
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
@@ -61,13 +65,13 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
-        ./task/BootManager/Boot_Manager.c
+
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
-        ./task/BootManager/
+
 )
 
 # Add project symbols (macros)
@@ -95,6 +99,10 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         # 新增：链接 adapter 库
         # ------------------------------
         adapter
+        # ------------------------------
+        # 新增：链接 OTA 库
+        # ------------------------------
+        OTA
 )
 
 # 生成HEX文件

@@ -5,8 +5,7 @@ add_subdirectory(02_1-Common/DWT_delay)
 # 引入 Common-Xmodem 子模块
 add_subdirectory(02_1-Common/Xmodem)
 
-# 引入 ThirdParty-Ymodem 子模块
-add_subdirectory(02_2-ThirdParty/Ymodem)
+
 
 # ------------------------------
 # 定义 Libraries 接口库（用于聚合所有 Libraries 组件）
@@ -22,7 +21,7 @@ target_link_libraries(libraries INTERFACE
         XmodemLib
 
         ##ThirdParty
-        YmodemLib
+
 )
 
 # 暴露 libraries 公共头文件路径（如果 libraries 目录下有顶层的公共头文件）
