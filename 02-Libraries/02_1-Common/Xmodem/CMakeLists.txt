@@ -16,6 +16,8 @@ target_include_directories(XmodemLib PUBLIC
 
 # 链接依赖库（根据实际需求添加，例如硬件驱动库）
 target_link_libraries(XmodemLib PRIVATE
+        STM32_Drivers  # 硬件驱动库
         bsp
+        DWT_delay
         adapter
 )

@@ -7,15 +7,26 @@
 
 //******************************** Includes *********************************//
 #include "Storage_Interface.h"
-#include "UART_PRC.h"
-#include "AT24C02_handler.h"
 #include <stdint.h>
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
+#define CRC_INIT 0x0000
+#define CRCIPOLY 0x1021
+#define SOH (0x01)
+#define EOT (0x04)
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
+/**
+ * @brief Xmodem协议上下文结构体
+ * @note 封装Xmodem传输过程中的所有状态信息
+ */
+typedef struct {
+    uint32_t timer;        // Xmodem计时器
+    uint32_t packet_num;   // 当前接收数据包数量
+    uint32_t crc_value;    // 当前接收数据包CRC校验值
+} xmodem_context_t;
 //******************************** Typedefs *********************************//
 //---------------------------------------------------------------------------//
 //**************************** Interface Structs ****************************//
@@ -39,16 +50,18 @@ uint16_t Xmodem_CRC16(uint8_t *data, uint16_t data_len);
 /**
  * @brief 发送Xmodem请求字符'C'
  * @param timer 超时计数器阈值
+ * @param ctx Xmodem上下文指针
  */
-void send_stringc(uint16_t timer);
+void send_stringc(uint16_t timer, xmodem_context_t *ctx);
 
 /**
  * @brief 通过Xmodem协议接收数据并写入Flash
  * @param storage_part 目标分区类型
+ * @param ctx Xmodem上下文指针
  * @return 0-成功, 1-失败
  * @note 此函数会调用Flash操作和UART通信函数
  */
-uint8_t xmodem_receive_data(storage_part_t storage_part);
+uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx);
 //******************************** 函数声明 ***********************************//
 
 #endif //BOOTLOADER_XMODEM_H

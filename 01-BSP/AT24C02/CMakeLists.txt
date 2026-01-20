@@ -18,6 +18,6 @@ target_include_directories(AT24C02Lib PUBLIC
 # 链接依赖库（根据实际需求添加，例如硬件驱动库）
 target_link_libraries(AT24C02Lib PRIVATE
         STM32_Drivers
-        W25Q16Lib
         libraries
+        adapter
 )

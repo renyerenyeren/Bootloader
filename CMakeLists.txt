@@ -100,9 +100,9 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
         # ------------------------------
         adapter
         # ------------------------------
-        # 新增：链接 OTA 库
+        # 新增：链接 OTAManager 库
         # ------------------------------
-        OTA
+        OTAManager
 )
 
 # 生成HEX文件
