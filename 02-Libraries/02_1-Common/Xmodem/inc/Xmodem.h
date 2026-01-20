@@ -6,7 +6,9 @@
 #define BOOTLOADER_XMODEM_H
 
 //******************************** Includes *********************************//
-#include "w25q16_handler.h"
+#include "Storage_Interface.h"
+#include "UART_PRC.h"
+#include "AT24C02_handler.h"
 #include <stdint.h>
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
@@ -26,9 +28,27 @@
 //**************************** Extern Variables *****************************//
 //---------------------------------------------------------------------------//
 //******************************** 函数声明 ***********************************//
-uint16_t Xmodem_CRC16(uint8_t *data,uint16_t data_len);
+/**
+ * @brief 计算Xmodem协议的CRC16校验值
+ * @param data 数据指针
+ * @param data_len 数据长度
+ * @return CRC16校验值
+ */
+uint16_t Xmodem_CRC16(uint8_t *data, uint16_t data_len);
+
+/**
+ * @brief 发送Xmodem请求字符'C'
+ * @param timer 超时计数器阈值
+ */
 void send_stringc(uint16_t timer);
-uint8_t xmodem_receive_data(w25q16_part_t w25q16_part);
+
+/**
+ * @brief 通过Xmodem协议接收数据并写入Flash
+ * @param storage_part 目标分区类型
+ * @return 0-成功, 1-失败
+ * @note 此函数会调用Flash操作和UART通信函数
+ */
+uint8_t xmodem_receive_data(storage_part_t storage_part);
 //******************************** 函数声明 ***********************************//
 
 #endif //BOOTLOADER_XMODEM_H
