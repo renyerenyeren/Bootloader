@@ -4,7 +4,7 @@
 
 //******************************** Includes *********************************//
 #include "OTA_Manager.h"
-#include "Xmodem.h"
+#include "Xmdoem.h"
 #include "Storage_Interface.h"
 #include "W25Q16_handler.h"
 #include "AT24C02_handler.h"
@@ -372,19 +372,19 @@ static uint8_t download_firmware_option(void)
                     
                 case 'b':
                     printf("开始下载到FIRMWARE_OTA分区\r\n");
-                    return xmodem_receive_data(STORAGE_FIRMWARE_OTA, &OTA_UpBuf.xmodem_ctx);
+                    return xmdoem_receive_data(STORAGE_FIRMWARE_OTA, &OTA_UpBuf.xmodem_ctx);
                     
                 case 'c':
                     printf("开始下载到FIRMWARE_1分区\r\n");
-                    return xmodem_receive_data(STORAGE_FIRMWARE_1, &OTA_UpBuf.xmodem_ctx);
+                    return xmdoem_receive_data(STORAGE_FIRMWARE_1, &OTA_UpBuf.xmodem_ctx);
                     
                 case 'd':
                     printf("开始下载到FIRMWARE_2分区\r\n");
-                    return xmodem_receive_data(STORAGE_FIRMWARE_2, &OTA_UpBuf.xmodem_ctx);
+                    return xmdoem_receive_data(STORAGE_FIRMWARE_2, &OTA_UpBuf.xmodem_ctx);
                     
                 case 'e':
                     printf("开始下载到APP_ASSET分区\r\n");
-                    return xmodem_receive_data(STORAGE_APP_ASSET, &OTA_UpBuf.xmodem_ctx);
+                    return xmdoem_receive_data(STORAGE_APP_ASSET, &OTA_UpBuf.xmodem_ctx);
                     
                 default:
                     printf("无效命令，请重新输入\r\n");

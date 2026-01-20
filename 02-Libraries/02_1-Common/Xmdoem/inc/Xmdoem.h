@@ -28,7 +28,7 @@
 typedef struct {
     uint32_t packet_num;   // 当前接收数据包数量
     uint32_t crc_value;    // 当前接收数据包CRC校验值
-} xmodem_context_t;
+} xmdoem_context_t;
 //******************************** Typedefs *********************************//
 //---------------------------------------------------------------------------//
 //**************************** Interface Structs ****************************//
@@ -47,7 +47,7 @@ typedef struct {
  * @param data_len 数据长度
  * @return CRC16校验值
  */
-uint16_t Xmodem_CRC16(uint8_t *data, uint16_t data_len);
+uint16_t Xmdoem_CRC16(uint8_t *data, uint16_t data_len);
 
 /**
  * @brief 发送Xmodem请求字符'C'
@@ -62,7 +62,7 @@ void send_stringc(void);
  * @return 0-成功, 1-失败
  * @note 此函数会调用Flash操作和UART通信函数
  */
-uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx);
+uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx);
 //******************************** 函数声明 ***********************************//
 
 #endif //BOOTLOADER_XMODEM_H

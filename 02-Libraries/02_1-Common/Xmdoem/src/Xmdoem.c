@@ -3,7 +3,7 @@
 //
 
 //******************************** Includes *********************************//
-#include "Xmodem.h"
+#include "Xmdoem.h"
 #include "AT24C02_handler.h"
 #include "w25q16_handler.h"
 #include "uart_prc.h"
@@ -29,7 +29,7 @@
  * @param data_len 数据长度
  * @return CRC16校验值
  */
-uint16_t Xmodem_CRC16(uint8_t *data, uint16_t data_len)
+uint16_t Xmdoem_CRC16(uint8_t *data, uint16_t data_len)
 {
     uint8_t i;
     uint16_t crc = CRC_INIT;          // CRC初始值
@@ -88,7 +88,7 @@ void send_stringc(void)
  *   frame.start指向这里
  */
 
-uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
+uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
 {
     uint32_t receive_size = 0;
     uart_rx_frame_t frame;
@@ -118,7 +118,7 @@ uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
         if (data_len == 133 && uart1_rx_cb.data_buf[frame.start] == SOH)
         {
             // 计算CRC16（数据段：128字节）
-            uint16_t crc = Xmodem_CRC16(&uart1_rx_cb.data_buf[frame.start + 3], 128);
+            uint16_t crc = Xmdoem_CRC16(&uart1_rx_cb.data_buf[frame.start + 3], 128);
             uint16_t frame_crc = ((uint16_t)uart1_rx_cb.data_buf[frame.end - 1] << 8) | uart1_rx_cb.data_buf[frame.end];
 
             if (crc == frame_crc) // CRC校验通过
