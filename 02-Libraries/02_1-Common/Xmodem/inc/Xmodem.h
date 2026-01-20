@@ -13,17 +13,19 @@
 //******************************** Defines **********************************//
 #define CRC_INIT 0x0000
 #define CRCIPOLY 0x1021
-#define SOH (0x01)
-#define EOT (0x04)
+#define SOH (0x01)   // Start of Header - 帧头
+#define EOT (0x04)   // End of Transmission - 传输结束
+#define ACK (0x06)   // Acknowledge - 确认
+#define NAK (0x15)   // Negative Acknowledge - 否认
+#define CAN (0x18)   // Cancel - 取消
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Typedefs *********************************//
 /**
  * @brief Xmodem协议上下文结构体
- * @note 封装Xmodem传输过程中的所有状态信息
+ * @note 封装Xmodem协议的状态信息
  */
 typedef struct {
-    uint32_t timer;        // Xmodem计时器
     uint32_t packet_num;   // 当前接收数据包数量
     uint32_t crc_value;    // 当前接收数据包CRC校验值
 } xmodem_context_t;
@@ -49,10 +51,9 @@ uint16_t Xmodem_CRC16(uint8_t *data, uint16_t data_len);
 
 /**
  * @brief 发送Xmodem请求字符'C'
- * @param timer 超时计数器阈值
- * @param ctx Xmodem上下文指针
+ * @note 启动Xmodem CRC模式会话
  */
-void send_stringc(uint16_t timer, xmodem_context_t *ctx);
+void send_stringc(void);
 
 /**
  * @brief 通过Xmodem协议接收数据并写入Flash

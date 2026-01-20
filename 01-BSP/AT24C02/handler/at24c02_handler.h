@@ -17,7 +17,7 @@
 typedef struct
 {
     uint32_t ota_flag;									//将OTA_Flag和新固件全部写入EEPROM中
-    uint32_t w25q16_firmware_size[STORAGE_PART_NUM];     //对应的FLASH固件大小
+    uint32_t w25q16_firmware_size[STORAGE_PART_NUM];    //对应的FLASH固件大小
 } at24c02_content_t;
 //******************************** Typedefs *********************************//
 //---------------------------------------------------------------------------//

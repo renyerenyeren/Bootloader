@@ -6,7 +6,7 @@
 // 利用ARM Cortex-M4内核的硬件计数器实现高精度微秒/毫秒级延时
 // 核心优势：无中断干扰、延时精度高（依赖CPU主频）、占用资源少
 #include "DWT_delay.h"
-#include "stm32f407xx.h"  // STM32F411系列芯片寄存器定义头文件
+#include "stm32f407xx.h"  // STM32F407系列芯片寄存器定义头文件
 
 
 void DWT_Delay_Init(void) {

@@ -17,6 +17,7 @@
 //---------------------------------------------------------------------------//
 //******************************** Macros ***********************************//
 //******************************** Macros ***********************************//
+//---------------------------------------------------------------------------//
 //******************************** Variables ********************************//
 //******************************** Variables ********************************//
 //---------------------------------------------------------------------------//
@@ -53,29 +54,40 @@ uint16_t Xmodem_CRC16(uint8_t *data, uint16_t data_len)
 
 /**
  * @brief 发送Xmodem请求字符'C'
- * @param timer 超时计数器阈值
- * @param ctx Xmodem上下文指针
+ * @note 启动Xmodem CRC模式会话
  */
-void send_stringc(uint16_t timer, xmodem_context_t *ctx)
+void send_stringc(void)
 {
-    if (ctx->timer >= timer)
-    {
-        DWT_Delay_ms(500);
-        // 使用LL库发送字符'C'
-        while (!LL_USART_IsActiveFlag_TXE(UART_HDL));
-        LL_USART_TransmitData8(UART_HDL, 'C');
-        while (!LL_USART_IsActiveFlag_TC(UART_HDL));
-    }
-    ctx->timer++;
+    // 使用LL库发送字符'C'
+    while (!LL_USART_IsActiveFlag_TXE(UART_HDL));
+    LL_USART_TransmitData8(UART_HDL, 'C');
+    while (!LL_USART_IsActiveFlag_TC(UART_HDL));
 }
 
 /**
- * @brief 通过Xmodem协议接收数据并写入Flash
- * @param storage_part 目标分区类型
- * @param ctx Xmodem上下文指针
- * @return 0-成功, 1-失败
- * @note 此函数会调用Flash操作和UART通信函数
+ * @brief 通过Xmodem-CRC协议接收数据并写入Flash存储器
+ * @param storage_part 目标存储分区类型
+ * @param ctx Xmodem传输上下文指针，用于记录传输状态
+ * @return 0-传输成功, 1-传输失败
+ * @note
+ *- 协议特性：
+ *  1. 使用CRC16校验模式
+ *  2. 数据块大小为128字节
+ *  3. 支持错误重传机制
+ *- 存储特性：
+ *  1. 自动进行扇区对齐擦除
+ *  2. 实时检查固件大小是否超出分区范围
+ *  3. 完成后自动更新EEPROM中的固件大小记录
+ *- 数据帧格式：
+ *  ┌──────────────────────────────────────────────────────────────┐
+ *  │ 字节  |  0   |   1   |   2   |  3~130  | 131~132 │
+ *  │       | SOH  | 序列号 | 补码  |  数据   |  CRC   │
+ *  │       | 0x01 |       |       | 128字节  |  2字节  │
+ *  └──────────────────────────────────────────────────────────────┘
+ *          ↑
+ *   frame.start指向这里
  */
+
 uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
 {
     uint32_t receive_size = 0;
@@ -90,7 +102,7 @@ uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
     printf("等待Xmodem中，输入任意键退出……\r\n");
     while (1)
     {
-        send_stringc(10, ctx);
+        send_stringc();  // 立即发送'C'启动会话
         if (0 == uart1_rx_frame_dequeue(&frame))
         {
             break;
@@ -118,7 +130,8 @@ uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
                 if (receive_size <= part_size)
                 {
                     // Flash扇区对齐擦除
-                    if (addr % 0x1000 == 0) {
+                    if (addr % 0x1000 == 0)
+                    {
                         W25Q16_SectorErase(addr);
                     }
                     // 写入Flash（数据段：128字节）
@@ -132,14 +145,14 @@ uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
                 }
                 // 使用LL库发送ACK
                 while (!LL_USART_IsActiveFlag_TXE(UART_HDL));
-                LL_USART_TransmitData8(UART_HDL, 0x06);
+                LL_USART_TransmitData8(UART_HDL, ACK);
                 while (!LL_USART_IsActiveFlag_TC(UART_HDL));
             }
             else // CRC错误
             {
                 // 使用LL库发送NAK
                 while (!LL_USART_IsActiveFlag_TXE(UART_HDL));
-                LL_USART_TransmitData8(UART_HDL, 0x15);
+                LL_USART_TransmitData8(UART_HDL, NAK);
                 while (!LL_USART_IsActiveFlag_TC(UART_HDL));
                 continue;
             }
@@ -158,9 +171,9 @@ uint8_t xmodem_receive_data(storage_part_t storage_part, xmodem_context_t *ctx)
         }
 
         // 读取下一帧（133字节）
-        while (1 == uart1_rx_frame_dequeue(&frame))
+        while (1 == uart1_rx_frame_dequeue(&frame))  // 循环检查是否成功从UART1接收队列中取出数据帧
         {
-        }
+        }  // 空循环体，持续等待直到成功取出数据帧
     }
 }
 //******************************** Functions *********************************/
