@@ -11,7 +11,7 @@ target_sources(BootJumpLib PRIVATE
 
 # 暴露 BootJump 模块的头文件路径
 target_include_directories(BootJumpLib PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/inc
+        ${CMAKE_CURRENT_SOURCE_DIR}/
 )
 
 # 链接依赖库（根据实际需求添加，例如硬件驱动库）

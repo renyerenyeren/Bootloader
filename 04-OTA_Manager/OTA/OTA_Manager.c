@@ -13,6 +13,7 @@
 #include "DWT_delay.h"
 #include <stdio.h>
 #include "stm32f4xx.h"
+#include "Bootloader_Jump.h"
 //******************************** Includes *********************************//
 //---------------------------------------------------------------------------//
 //******************************** Defines **********************************//
@@ -99,8 +100,7 @@ void ota_manager_main(void)
                 BootStatusFlag &= ~UPDATA_A_FLAG;
                 printf("跳转A区\r\n");
                 uart_mode = 99;
-                // TODO: 跳转到APP
-                // load_flash_a(0x08010000);
+                Load_Flash(APP_START_ADDR);
             }
             else if (BootStatusFlag & IAP_DOWNLOAD_FIRM)
             {
@@ -433,15 +433,13 @@ static void bootloader_branch(void)
         if (load_firmware(STORAGE_FIRMWARE_OTA) == 0)
         {
             printf("OTA更新成功，跳转到APP\r\n");
-            // TODO: 实现跳转到APP函数
-            // load_flash_a(0x08010000);
+            Load_Flash(APP_START_ADDR);
         }
     }
     else
     {
         printf("无OTA更新标志，直接跳转到APP\r\n");
-        // TODO: 实现跳转到APP函数
-        // load_flash_a(0x08010000);
+        Load_Flash(APP_START_ADDR);
     }
 }
 //******************************** Functions *********************************/

@@ -17,6 +17,7 @@ target_include_directories(OTALib PUBLIC
 # 链接依赖库（根据实际需求添加，例如硬件驱动库）
 target_link_libraries(OTALib PRIVATE
         STM32_Drivers  # 硬件驱动库
+        BootJumpLib
         bsp
         libraries
         adapter
