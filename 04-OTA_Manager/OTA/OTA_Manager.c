@@ -368,8 +368,7 @@ static uint8_t load_firmware(storage_part_t storage_part)
     uint32_t internal_addr = APP_START_ADDR; // APP区基地址
     
     // 1. 从EEPROM读取固件大小
-    // firmware_size = at24c02_content.w25q16_firmware_size[storage_part];
-    firmware_size = firm_size;
+    firmware_size = at24c02_content.w25q16_firmware_size[storage_part];
     
     printf("准备加载固件，大小: %u bytes\r\n", (unsigned int)firmware_size);
     

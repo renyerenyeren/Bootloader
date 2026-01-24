@@ -87,7 +87,6 @@ void send_stringc(void)
  *          ↑
  *   frame.start指向这里
  */
-uint32_t firm_size;
 uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
 {
     uint32_t receive_size = 0;
@@ -165,9 +164,8 @@ uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
         else if (data_len == 1 && uart1_rx_cb.data_buf[frame.start] == EOT)
         {
             // 保存固件大小到EEPROM
-            // at24c02_content.w25q16_firmware_size[storage_part] = receive_size;
-            // AT24C02_UpdateContent();
-            firm_size = receive_size;
+            at24c02_content.w25q16_firmware_size[storage_part] = receive_size;
+            AT24C02_UpdateContent();
             return 0;
         }
         else // 无效帧

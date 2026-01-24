@@ -20,7 +20,6 @@
  */
 typedef struct {
     uint8_t  update_buffer[4096];     // 更新A区时，用于保存从W25Q16中读取的固件
-    uint32_t w25q16_block_num;        // 用于记录从W25Q16中读取的固件的块编号
     xmdoem_context_t xmodem_ctx;      // Xmodem协议上下文
 } OTA_Updata;                          // 更新A区使用的结构体
 //******************************** Typedefs *********************************//
