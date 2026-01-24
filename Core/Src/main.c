@@ -53,7 +53,7 @@
 
 /* Private macro -------------------------------------------------------------*/
 /* USER CODE BEGIN PM */
-#define MAIN_DEBUG
+// #define MAIN_DEBUG
 #ifdef  MAIN_DEBUG
 #define LOG_DEBUG(fmt, ...)  printf("[%s][%s:%d][DEBUG] " fmt "\r\n", \
                              LOG_TAG, __func__, __LINE__, ##__VA_ARGS__)
@@ -128,9 +128,9 @@ int main(void)
   W25Q16_Init();
 
   /*******测试使用******/
-  at24c02_demo();
-  internal_flash_demo();
-  W25Q16_Test();
+  // at24c02_demo();
+  // internal_flash_demo();
+  // W25Q16_Test();
   /*******记得删除******/
 
   ota_manager_main();

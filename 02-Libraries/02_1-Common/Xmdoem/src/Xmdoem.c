@@ -87,7 +87,7 @@ void send_stringc(void)
  *          ↑
  *   frame.start指向这里
  */
-
+uint32_t firm_size;
 uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
 {
     uint32_t receive_size = 0;
@@ -102,12 +102,16 @@ uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
     printf("等待Xmodem中，输入任意键退出……\r\n");
     while (1)
     {
-        send_stringc();  // 立即发送'C'启动会话
-        if (0 == uart1_rx_frame_dequeue(&frame))
+        uint32_t start = DWT->CYCCNT;
+        while (1 == uart1_rx_frame_dequeue(&frame))
         {
-            break;
+            if (DWT_TIMEOUT_CHECK(start, 1000000))
+            {
+                start = DWT->CYCCNT;
+                send_stringc();
+            }
         }
-        DWT_Delay_ms(1000);
+        break;
     }
 
     // 2. 循环处理Xmodem帧
@@ -137,6 +141,7 @@ uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
                     // 写入Flash（数据段：128字节）
                     W25Q16_PageProgram(addr, &uart1_rx_cb.data_buf[frame.start + 3], 128);
                     addr += 128;
+                    DWT_Delay_ms(10);
                 }
                 else
                 {
@@ -161,8 +166,9 @@ uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
         else if (data_len == 1 && uart1_rx_cb.data_buf[frame.start] == EOT)
         {
             // 保存固件大小到EEPROM
-            at24c02_content.w25q16_firmware_size[storage_part] = receive_size;
-            AT24C02_UpdateContent();
+            // at24c02_content.w25q16_firmware_size[storage_part] = receive_size;
+            // AT24C02_UpdateContent();
+            firm_size = receive_size;
             return 0;
         }
         else // 无效帧

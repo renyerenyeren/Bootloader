@@ -40,7 +40,7 @@ void Load_Flash(uint32_t addr)
     printf("读取到的应用栈顶：%lx\r\n", app_stack_top);
 
     // 3. 校验栈顶指针是否在合法的RAM范围内
-    if (app_stack_top >= 0x20000000 && app_stack_top <= 0x2000FFFF)
+    if (app_stack_top >= 0x20000000 && app_stack_top <= 0x20020000)
     {
         // 定义函数指针类型
         typedef void (*pFunction)(void);

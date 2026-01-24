@@ -108,10 +108,20 @@ void ota_manager_main(void)
                 if (download_firmware_option() != 0)
                 {
                     printf("下载失败\r\n");
-                    uart_mode = 1;
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    printf("下载失败\r\n");
+                    uart_mode = 103;
                 }
                 else
                 {
+                    DWT_Delay_ms(1000);
                     BootStatusFlag = 0; // 下载完成，回到输出命令行
                     uart_mode = 1;
                 }
@@ -353,7 +363,8 @@ static uint8_t load_firmware(storage_part_t storage_part)
     uint32_t internal_addr = APP_START_ADDR; // APP区基地址
     
     // 1. 从EEPROM读取固件大小
-    firmware_size = at24c02_content.w25q16_firmware_size[storage_part];
+    // firmware_size = at24c02_content.w25q16_firmware_size[storage_part];
+    firmware_size = firm_size;
     
     printf("准备加载固件，大小: %u bytes\r\n", (unsigned int)firmware_size);
     

@@ -27,7 +27,7 @@
 //******************************** Defines **********************************//
 //---------------------------------------------------------------------------//
 //******************************** Macros ***********************************//
-#define W25Q_DEBUG
+// #define W25Q_DEBUG
 #ifdef  W25Q_DEBUG
 #define LOG_DEBUG(fmt, ...)  printf("[%s][%s:%d][DEBUG] " fmt "\r\n", \
                              LOG_TAG, __func__, __LINE__, ##__VA_ARGS__)
@@ -243,18 +243,17 @@ w25q_status_t W25Q16_WaitBusy(uint32_t timeout_ms)
 }
 
 /**
- * @brief 发送写使能命令并验证
- * 此函数用于发送写使能命令并验证写使能是否成功
+ * @brief 发送写使能命令
+ * 此函数用于发送写使能命令，CS拉高后写使能才能生效
  * @return 执行状态，w25q_status_t类型
  */
 w25q_status_t W25Q16_WriteEnable(void)
 {
     uint8_t cmd = W25Q16_WR_ENABLE;
-    uint8_t status_reg1 = 0;
     w25q_status_t status;
 
     LOG_DEBUG("Enabling write");
-    
+
     // 1. 等待芯片空闲
     status = W25Q16_WaitBusy(W25Q16_Wait_Time);
     if(status != W25Q_OK)
@@ -262,41 +261,16 @@ w25q_status_t W25Q16_WriteEnable(void)
         LOG_ERROR("Device busy before write enable");
         return status;
     }
-    
-    W25Q16_ENABLE();
-    
+
     // 2. 发送写使能指令 0x06
+    W25Q16_ENABLE();
     if(W25Q16_SPI_Transmit(&cmd, 1, W25Q16_SPI_TIMEOUT_US) != W25Q_OK)
     {
         W25Q16_DISABLE();
         return W25Q_SPI_COMM_ERROR;
     }
-    
-    // 【重要】3. 验证写使能是否成功
-    // 发送读状态寄存器指令 0x05
-    cmd = W25Q16_RD_SR1;
-    if(W25Q16_SPI_Transmit(&cmd, 1, W25Q16_SPI_TIMEOUT_US) != W25Q_OK)
-    {
-        W25Q16_DISABLE();
-        return W25Q_SPI_COMM_ERROR;
-    }
-    
-    // 读取状态值
-    if(W25Q16_SPI_Receive(&status_reg1, 1, W25Q16_SPI_TIMEOUT_US) != W25Q_OK)
-    {
-        W25Q16_DISABLE();
-        return W25Q_SPI_COMM_ERROR;
-    }
-    
-    W25Q16_DISABLE();
-    
-    // 检查 Bit 1 (WEL - Write Enable Latch)
-    if((status_reg1 & 0x02) == 0)
-    {
-        LOG_ERROR("Write Enable Failed: WEL bit not set (Status: 0x%02X)", status_reg1);
-        return W25Q_ERROR;
-    }
-    
+    W25Q16_DISABLE();  // 重要：CS必须拉高，写使能才能生效
+
     return W25Q_OK;
 }
 
@@ -567,38 +541,196 @@ w25q_status_t W25Q16_ReadData(uint32_t addr, uint8_t *pData, uint32_t len)
 
 /**
  * @brief W25Q16测试函数
- * 此函数用于测试W25Q16芯片的基本功能和识别
+ * 此函数用于测试W25Q16芯片的基本功能和识别，并进行读写验证
  * @return 无返回值
  */
 void W25Q16_Test(void)
 {
-    if (LL_SPI_IsEnabled(SPI1)) {
-        printf("SPI1 is ENABLED.\n");
-    } else {
-        printf("SPI1 is DISABLED.\n");
-    }
     w25q_status_t status;
     uint8_t manu_id = 0;
     uint16_t dev_id = 0;
-    
+
+    printf("\r\n=========== W25Q16 Flash Memory Test ===========\r\n");
+
+    // 1. SPI状态检查
+    printf("[1] Checking SPI status...\r\n");
+    if (LL_SPI_IsEnabled(SPI1)) {
+        printf("    SPI1 is ENABLED.\r\n");
+    } else {
+        printf("    SPI1 is DISABLED.\r\n");
+    }
+
+    // 2. 初始化
     W25Q16_Init();
-    
+    printf("[2] W25Q16 Initialized\r\n");
+
+    // 3. 读取JEDEC ID验证芯片
     status = W25Q16_ReadJEDECID(&manu_id, &dev_id);
     if(status == W25Q_OK)
     {
+        printf("[3] JEDEC ID: Manufacturer=0x%02X, Device=0x%04X\r\n",
+               manu_id, dev_id);
+
         if(manu_id == W25Q16_MANUFACTURER_ID && dev_id == W25Q16_DEVICE_ID)
         {
-            printf("W25Q16 Test PASSED! ManuID: 0x%02X, DevID: 0x%04X\r\n",
-                   manu_id, dev_id);
+            printf("    Chip identification: PASSED\r\n");
+
+            // 4. 测试擦除功能（使用最后一个扇区，避免影响用户数据）
+            #define TEST_SECTOR_ADDR    0x1FF000  // 最后一个扇区地址
+            #define TEST_DATA_SIZE      256       // 测试数据大小
+
+            uint8_t write_data[TEST_DATA_SIZE];
+            uint8_t read_data[TEST_DATA_SIZE];
+
+            // 生成测试数据
+            for(uint16_t i = 0; i < TEST_DATA_SIZE; i++)
+            {
+                write_data[i] = (uint8_t)(i ^ 0xAA);  // 使用异或模式生成数据
+            }
+
+            printf("[4] Erasing test sector (0x%06X)...\r\n", TEST_SECTOR_ADDR);
+            status = W25Q16_SectorErase(TEST_SECTOR_ADDR);
+            if(status == W25Q_OK)
+            {
+                printf("    Sector erase: PASSED\r\n");
+
+                // 5. 验证擦除后的数据为0xFF
+                printf("[5] Verifying erase (all 0xFF)...\r\n");
+                status = W25Q16_ReadData(TEST_SECTOR_ADDR, read_data, TEST_DATA_SIZE);
+                if(status == W25Q_OK)
+                {
+                    bool erase_ok = true;
+                    for(uint16_t i = 0; i < TEST_DATA_SIZE; i++)
+                    {
+                        if(read_data[i] != 0xFF)
+                        {
+                            erase_ok = false;
+                            break;
+                        }
+                    }
+
+                    if(erase_ok)
+                    {
+                        printf("    Erase verification: PASSED\r\n");
+
+                        // 6. 测试写入功能
+                        printf("[6] Writing test data...\r\n");
+                        status = W25Q16_PageProgram(TEST_SECTOR_ADDR, write_data, TEST_DATA_SIZE);
+                        if(status == W25Q_OK)
+                        {
+                            printf("    Write operation: PASSED\r\n");
+
+                            // 7. 测试读取功能并验证数据
+                            printf("[7] Reading back data for verification...\r\n");
+                            status = W25Q16_ReadData(TEST_SECTOR_ADDR, read_data, TEST_DATA_SIZE);
+                            if(status == W25Q_OK)
+                            {
+                                bool write_ok = true;
+                                uint16_t error_count = 0;
+
+                                for(uint16_t i = 0; i < TEST_DATA_SIZE; i++)
+                                {
+                                    if(read_data[i] != write_data[i])
+                                    {
+                                        error_count++;
+                                        write_ok = false;
+                                    }
+                                }
+
+                                if(write_ok)
+                                {
+                                    printf("    Read/Write verification: PASSED\r\n");
+
+                                    // 8. 测试状态寄存器读取
+                                    printf("[8] Testing status register...\r\n");
+                                    status = W25Q16_WaitBusy(100);
+                                    if(status == W25Q_OK)
+                                    {
+                                        uint8_t cmd = W25Q16_RD_SR1;
+                                        uint8_t status_reg = 0;
+
+                                        W25Q16_ENABLE();
+                                        if(W25Q16_SPI_Transmit(&cmd, 1, W25Q16_SPI_TIMEOUT_US) == W25Q_OK &&
+                                           W25Q16_SPI_Receive(&status_reg, 1, W25Q16_SPI_TIMEOUT_US) == W25Q_OK)
+                                        {
+                                            printf("    Status Register 1: 0x%02X\r\n", status_reg);
+                                            printf("      BUSY: %d, WEL: %d\r\n",
+                                                   (status_reg & 0x01), (status_reg >> 1) & 0x01);
+                                        }
+                                        W25Q16_DISABLE();
+                                    }
+
+                                    // 最终测试结果
+                                    printf("\r\n=========== TEST RESULT ===========\r\n");
+                                    printf("W25Q16 FULL TEST: PASSED! \r\n");
+                                    printf("Manufacturer ID: 0x%02X, Device ID: 0x%04X\r\n",
+                                           manu_id, dev_id);
+                                    printf("Read/Write/Erase operations: All OK\r\n");
+                                    printf("====================================\r\n\r\n");
+                                }
+                                else
+                                {
+                                    printf("    Read/Write verification: FAILED (%d bytes mismatch)\r\n", error_count);
+                                    printf("\r\n=========== TEST RESULT ===========\r\n");
+                                    printf("W25Q16 TEST: FAILED - Data mismatch error\r\n");
+                                    printf("====================================\r\n\r\n");
+                                }
+                            }
+                            else
+                            {
+                                printf("    Read operation: FAILED (Status: %d)\r\n", status);
+                                printf("\r\n=========== TEST RESULT ===========\r\n");
+                                printf("W25Q16 TEST: FAILED - Read error\r\n");
+                                printf("====================================\r\n\r\n");
+                            }
+                        }
+                        else
+                        {
+                            printf("    Write operation: FAILED (Status: %d)\r\n", status);
+                            printf("\r\n=========== TEST RESULT ===========\r\n");
+                            printf("W25Q16 TEST: FAILED - Write error\r\n");
+                            printf("====================================\r\n\r\n");
+                        }
+                    }
+                    else
+                    {
+                        printf("    Erase verification: FAILED (not all 0xFF)\r\n");
+                        printf("\r\n=========== TEST RESULT ===========\r\n");
+                        printf("W25Q16 TEST: FAILED - Erase verification error\r\n");
+                        printf("====================================\r\n\r\n");
+                    }
+                }
+                else
+                {
+                    printf("    Read after erase: FAILED (Status: %d)\r\n", status);
+                    printf("\r\n=========== TEST RESULT ===========\r\n");
+                    printf("W25Q16 TEST: FAILED - Read error\r\n");
+                    printf("====================================\r\n\r\n");
+                }
+            }
+            else
+            {
+                printf("    Sector erase: FAILED (Status: %d)\r\n", status);
+                printf("\r\n=========== TEST RESULT ===========\r\n");
+                printf("W25Q16 TEST: FAILED - Erase error\r\n");
+                printf("====================================\r\n\r\n");
+            }
         }
         else
         {
-            printf("W25Q16 Test FAILED! ID Mismatch. Expected: 0x%02X 0x%04X, Got: 0x%02X 0x%04X\r\n",
-                   W25Q16_MANUFACTURER_ID, W25Q16_DEVICE_ID, manu_id, dev_id);
+            printf("    Chip identification: FAILED\r\n");
+            printf("    Expected: 0x%02X 0x%04X\r\n",
+                   W25Q16_MANUFACTURER_ID, W25Q16_DEVICE_ID);
+            printf("\r\n=========== TEST RESULT ===========\r\n");
+            printf("W25Q16 TEST: FAILED - ID mismatch\r\n");
+            printf("====================================\r\n\r\n");
         }
     }
     else
     {
-        printf("W25Q16 Test FAILED! Comm Error Code: %d\r\n", status);
+        printf("[3] JEDEC ID read: FAILED (Status: %d)\r\n", status);
+        printf("\r\n=========== TEST RESULT ===========\r\n");
+        printf("W25Q16 TEST: FAILED - Communication error\r\n");
+        printf("====================================\r\n\r\n");
     }
 }
