@@ -95,14 +95,14 @@ void ota_manager_main(void)
                 bootloader_command();
                 DWT_Delay_ms(1000);
             }
-            else if (BootStatusFlag & UPDATA_A_FLAG)
+            else if (BootStatusFlag & UPDATA_A_FLAG) // 跳转到A区
             {
                 BootStatusFlag &= ~UPDATA_A_FLAG;
                 printf("跳转A区\r\n");
                 uart_mode = 99;
                 Load_Flash(APP_START_ADDR);
             }
-            else if (BootStatusFlag & IAP_DOWNLOAD_FIRM)
+            else if (BootStatusFlag & IAP_DOWNLOAD_FIRM) // 下载固件到外部flash
             {
                 BootStatusFlag &= ~IAP_DOWNLOAD_FIRM;
                 if (download_firmware_option() != 0)
@@ -112,10 +112,11 @@ void ota_manager_main(void)
                 }
                 else
                 {
-                    uart_mode = 0;
+                    BootStatusFlag = 0; // 下载完成，回到输出命令行
+                    uart_mode = 1;
                 }
             }
-            else if (BootStatusFlag & IAP_LOAD_FIRM)
+            else if (BootStatusFlag & IAP_LOAD_FIRM) // 加载固件到片上flash
             {
                 BootStatusFlag &= ~IAP_LOAD_FIRM;
                 if (load_firmware_option() != 0)
@@ -349,7 +350,7 @@ static uint8_t load_firmware(storage_part_t storage_part)
 {
     uint32_t firmware_size;
     uint32_t addr;
-    uint32_t internal_addr = 0x08010000; // APP区基地址
+    uint32_t internal_addr = APP_START_ADDR; // APP区基地址
     
     // 1. 从EEPROM读取固件大小
     firmware_size = at24c02_content.w25q16_firmware_size[storage_part];
