@@ -117,13 +117,11 @@ void ota_manager_main(void)
                     printf("下载失败\r\n");
                     printf("下载失败\r\n");
                     printf("下载失败\r\n");
-                    uart_mode = 103;
+                    uart_mode = 1;
                 }
                 else
                 {
-                    DWT_Delay_ms(1000);
-                    BootStatusFlag = 0; // 下载完成，回到输出命令行
-                    uart_mode = 1;
+                    DWT_Delay_ms(3000);
                 }
             }
             else if (BootStatusFlag & IAP_LOAD_FIRM) // 加载固件到片上flash
@@ -131,6 +129,13 @@ void ota_manager_main(void)
                 BootStatusFlag &= ~IAP_LOAD_FIRM;
                 if (load_firmware_option() != 0)
                 {
+                    printf("加载失败\r\n");
+                    printf("加载失败\r\n");
+                    printf("加载失败\r\n");
+                    printf("加载失败\r\n");
+                    printf("加载失败\r\n");
+                    printf("加载失败\r\n");
+                    printf("加载失败\r\n");
                     printf("加载失败\r\n");
                     uart_mode = 1;
                 }

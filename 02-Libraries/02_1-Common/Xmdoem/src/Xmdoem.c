@@ -141,7 +141,6 @@ uint8_t xmdoem_receive_data(storage_part_t storage_part, xmdoem_context_t *ctx)
                     // 写入Flash（数据段：128字节）
                     W25Q16_PageProgram(addr, &uart1_rx_cb.data_buf[frame.start + 3], 128);
                     addr += 128;
-                    DWT_Delay_ms(10);
                 }
                 else
                 {
